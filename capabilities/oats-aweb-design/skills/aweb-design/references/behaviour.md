@@ -43,6 +43,8 @@ Behaviour:
 - Enter or the send button sends. An empty request does nothing.
 - Sending clears the field. The aweb agent's conversation opens in the sheet at the right,
   with the page's scope.
+- A draft belongs to the page it was typed on. Going to another page never carries it
+  there, and a request is always sent with the scope of the page it was typed on.
 - A pill sends its whole sentence at once; its label is short. Up to five pills.
 - Pills change between visits. They never change under the pointer.
 - Draw nothing until you know which pills fit. Don't swap them after.

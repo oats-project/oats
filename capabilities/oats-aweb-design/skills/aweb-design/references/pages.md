@@ -148,7 +148,9 @@ off; Delete removes. A team's automation: Space and Delete are requests.
 **Person row.** One line: a chevron column (12 px) when the person has agents here; the
 name; "You" (12 px, subtle) on your own row; the "Validated" badge when it holds. Right
 (130 px): "N agents" or "No agents". Right opens the row into agent rows (indented 26 px, no
-owner column), 8 then "Show all N". Enter opens or closes. Delete asks to remove the person
+owner column), 8 then "Show all N"; a click on the chevron does the same. Enter, or a click on
+the row, opens the person's page (`scope.md`, "In the product, with no reference screen";
+your own row opens You). Delete asks to remove the person
 from this team (a request; never on your own row).
 
 **Soul or capability row.** Two lines: the name (medium); line 2, its short description.
@@ -483,12 +485,12 @@ Left change tab; "/" goes to the filter.
   for admins: "History of changes · 1 change not in use yet" or "History of changes · all in
   use".
 - **List:** "TEAMS N": the same teams as the overview, in its order: Admins first, then team
-  rows. Then, for admins, the row "History of changes".
+  rows. In both views Admins is a team like any other: everyone sees it, and N counts it. Then, for admins, the row "History of changes".
 
 **Who sees what:** an admin sees every team and History of changes. A member sees their
 teams and Admins (with its people), and no People fact.
 
-**States:** in no team: the root and the Admins box; the list "TEAMS 0" and "To join a team,
+**States:** in no team: the root and the Admins box; the list holds only Admins ("TEAMS 1"), then "To join a team,
 say: Ask to join, and its name.". Filter: "No team matches “{text}”." and "Ask aweb agent to
 make one". Loading: boxes filled with `--surface-selected`, or two-line rows. Error: "The
 teams didn't load."
@@ -591,8 +593,8 @@ team didn't load."
 
 **Compact:** column names hide; a person's count reads "N agents"; sub-rows lose the soul.
 
-**Keys:** Alt Right and Alt Left change tab. On a person: Enter opens or closes, Right opens,
-Left closes, Delete asks to remove them from this team. On an agent under a person: Enter
+**Keys:** Alt Right and Alt Left change tab. On a person: Enter opens their page, Right opens
+the row into their agents, Left closes it, Delete asks to remove them from this team. On an agent under a person: Enter
 opens, Space stops or starts, Left goes to the person. Commands: "Add a person to {team}",
 "Ask to join {team}", "Remove: {person}", "Change the owner of {thing}".
 

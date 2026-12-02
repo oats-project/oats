@@ -46,8 +46,8 @@ pattern; the person confirms it.
 | 36 | A machine, L2519; You | "You allowed" on the machine only | On You (`scope.md`) | design fault |
 | 37 | Alt J, on a page with a request line | Goes to the request line first | Opens the sheet (`keys.md`) | design fault |
 | 38 | Organization, Worst | The tab "Budgets" | Left out (`scope.md`) | design fault |
-| 39 | A machine, L2510 | The fact "Person / Team" | A machine is a person's; a team's machine is phase 2 (`scope.md`) | design fault |
-| 40 | Teams, no person | "No person yet. Until {org} has one…" | Left out (`scope.md`) | design fault |
+| 39 | A machine, L2510 | The fact "Person / Team" | A machine is a person's; a team's machine is phase 2 (`scope.md`) | refuted (proof QA): with phase 2 off the seed gives every machine a person, and no case draws "Team" |
+| 40 | Teams, no person | "No person yet. Until {org} has one…" | Left out (`scope.md`) | refuted (proof QA): no case of the reference screens draws this text; the branch exists in code only |
 | 41 | A team's People, L2451 | "—" for a person with no agents | A dash means unknown; zero is "No agents" (States) | design fault |
 | 42 | A thread, from outside | "From {sender} · Verified" / "Not verified. Nothing proves who sent it." | "verified" is in the "Never" column of `words.md`; the word for a signed message is open | gap |
 | 43 | Headers, L2009, L2094, L2124, L2255, L2526, L2540 | Three header patterns; a thing's name three times (header, title, chip) | One header bar with no name, one page top (Shared shapes) | gap |
@@ -58,7 +58,7 @@ pattern; the person confirms it.
 | 48 | Automation dot, L118-125 | Solid subtle grey for "on" | The idle ring (Automation row) | gap |
 | 49 | Agent rows, L2323, L2451, L2514, L2534 | Five shapes with different columns and marks | One: Soul, Owner, Machine; scope columns left out (Agent row) | gap |
 | 50 | A team's People, L2458 | Column names "Person \| Soul \| Running agents"; person rows have no soul | "Person \| Running agents": the names match the cells (Sections: Column names) | gap |
-| 51 | Teams List, L2297 | Three facts at the right, no column names | One fact, "12 agents · 11 souls · 2 automations" (Team row) | gap |
+| 51 | Teams List, L2297 | Three facts at the right, no column names | One fact, "12 agents · 11 souls · 2 automations" (Team row) | refuted (proof QA): the List already shows one fact, as the system says |
 | 52 | Teams List, L2297 | "YOUR TEAMS": an admin's list leaves out teams the overview shows; Admins last | The same teams as the overview, "TEAMS N", Admins first (D7) | gap |
 | 53 | Admins, L2491-2498 | No kind line, no description; a fact "Does: Looks after octolens" | Kind "Team", description "They look after {organization}", no fact | gap |
 | 54 | Runs, History, `pageTip` | Runs has a description and no (i); History has neither | Runs: (i) text open; History: no description (`words.md`: propose) | gap |
@@ -66,8 +66,30 @@ pattern; the person confirms it.
 | 56 | Empty lines | "Nothing found", "No agent yet. No soul has it", "Every agent. It is built in" with no full stop | Every empty line ends with a full stop | gap |
 | 57 | Home, L2014 | "0 need you · 0 problems" | A part at zero is left out; "No agent works" | gap |
 | 58 | Sheets, L263, L487 | Sheet 520 px, the aweb agent's 440 px | One sheet, min(520 px, 100%) | gap |
-| 59 | The aweb agent's questions | No "Something else"; typing answers | The one question shape | gap |
+| 59 | The aweb agent's questions | No "Something else"; typing answers | The one question shape | refuted (proof QA): the aweb agent's choices do have "Something else" and "Ask for more context"; a free-text question takes the answer directly |
 | 60 | The aweb agent's pills | Equal widths; Settings in a 2x2 grid | bb's `Pill`, a row that wraps | gap |
 | 61 | Retire a parent, L1890 | "Retire these N agents?" in place | bb's `ConfirmDeleteDialog` (`components.md`: many items) | gap |
 | 62 | Home, You | "New agent" in the header bar too (open flag 2) | Kept on Home and You; left out in compact | gap |
-| 63 | Code only, L1963, L2097, L2458, L2587-2593 | "Permanent agents" tab, `permMark`, "Owned by", Board and Mail tabs, unreachable | Never drawn (D13, D16) | design fault |
+| 63 | Code only, L1963, L2097, L2458, L2587-2593 | "Permanent agents" tab, `permMark`, "Owned by", Board and Mail tabs, unreachable | Never drawn (D13, D16) | not a screen fault (proof QA): dead code, no case draws it |
+
+## Found by the design QA's proof read (2 Dec 2026)
+
+A fresh `aweb-design-qa` read version 67 against this system (in the pull request that made
+version 2). It confirmed the rows above except where they say "refuted", and found these.
+All are design faults of the screens.
+
+| # | Where | The screens show | The system says |
+|---|---|---|---|
+| 64 | A team's page, the request line | A draft typed on one team moves to the next team's page and is sent with the new team in its summary | `behaviour.md`, The request line: a request keeps the page's scope; a draft does not follow you to another page |
+| 65 | Any field | Alt 1 navigates while the caret is in a field | `keys.md`, rule 3: only Esc, Enter in a composer and Ctrl K act while typing |
+| 66 | Worst, 9 added pages | Alt 1 to 3 open Home, Automations, Organization; Alt 4 opens the first added page; the last three added pages have no digit | `keys.md`: Alt 1 … Alt 9 are the user's added pages |
+| 67 | New agent, Options | Ctrl K finds no "Options"; the picker is an unnamed dialog and its rows are text, not acts | Rule 8; `checks.md`: names and roles |
+| 68 | Ctrl K | Mod Shift P does not open the list of everything | `components.md`, Commands and keys in bb |
+| 69 | 390 px, touch | Rows 34 px, buttons 26 px, icons 14 px; a long press opens the row instead of its menu | `components.md`, Widths: touch rows 40, controls 36, icons 20; row acts on a long press |
+| 70 | Ctrl K at 767 and 390 px | The bottom drawer floats above the bottom edge | bb's bottom drawer |
+| 71 | You, New agent, Home | One failed read empties the whole page; a picker offers choices in Error; skeletons show at once | Rule 15: each piece fails alone; skeletons after 200 ms |
+| 72 | Web dashboard, signed out | Ctrl K offers New agent and opens an organization's page | `pages.md`, The web dashboard |
+| 73 | Worst case | 39 automations (8 off), tree depth 2 and 14 children at most, terminal output of 10 lines | `checks.md`, the worst-case data set |
+| 74 | Dark theme | Failure colour, recessed and selected fills, and the readback grey are not bb's | `components.md`, Tokens |
+| 75 | Sidebar, Worst | The six-row limit of "Pages" counts the three built-in pages | `pages.md`, Sidebar |
+

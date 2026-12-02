@@ -17,7 +17,7 @@ string check refuses the words in the "Never" column in screen text (see `checks
 | Admins | The team whose members may change the organization. A team like any other. | Admin team, admins |
 | person | A human, with an id of their own. | user (on a screen), operator, human id |
 | agent | One running agent, with its own id. | bot, worker, session, instance |
-| soul | The type of an agent: its instructions and capabilities. | agent type, template, role, species |
+| soul | The type of an agent: its instructions and capabilities. Souls' description is "Templates for agent specialization" (agreed). | agent type, role, species |
 | capability | One thing an agent can do. | skill (a skill is part of a capability), plugin |
 | owner | The person who answers for an agent or an automation. | answers for, responsible, owned by |
 | thread | One conversation on one topic, with people and agents. | chat (as a noun for a thread), conversation, session |

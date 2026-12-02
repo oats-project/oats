@@ -42,8 +42,10 @@ Each rule names its check (`references/checks.md`): **[lint]**, **[test]**, **[s
    summary and a yes. New agent is its own page. [test] [QA]
 7. **Little text.** A word only when the screen fails without it. Nothing on a screen says
    that something is hidden. [lint] [QA]
-8. **Commands first, clicks too.** Every act is a registered command with a key, in the list
-   of everything (Ctrl K). Every act also works with the pointer. [lint] [test] [QA]
+8. **Commands first, clicks too.** Every act is a registered command, in the list of
+   everything (Ctrl K), and works with the pointer too. Every command has a key; the commands
+   still without one are listed in `commands.md`, and a new command never joins them.
+   [lint] [test] [QA]
 9. **Worst case first.** Design and check with the worst-case data set. [shot] [QA]
 10. **Black and white.** Status is ink and grey. Red is for a failure, and nothing else. No
     brand colour. Every colour, radius, font and size is a theme token. [lint] [shot] [QA]
