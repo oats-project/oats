@@ -70,6 +70,7 @@ Load the reference before you touch its subject. Don't load them all.
 | write any text on a screen | `references/words.md` |
 | add or change an act | `references/commands.md` and `references/keys.md` |
 | decide if something belongs on a screen at all | `references/scope.md` |
+| see what the system leaves open, for your person to decide | `references/open.md` |
 | look at the reference screens | `references/reference-screens.md` (version 67, frozen), and `references/drift-v67.md` (where they differ from this system) |
 | check a prototype or a build, or plan the app's CI | `references/checks.md` |
 | design how a piece behaves (waiting, lists, the dock) | `references/behaviour.md` |

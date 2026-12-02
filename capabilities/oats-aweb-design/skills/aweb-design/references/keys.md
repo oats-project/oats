@@ -52,6 +52,7 @@ Never hardcode a key label: read it from the command.
 2. Letters are mnemonics. Digits are places. Arrows are directions.
 3. A key never fires while the person types in a field, except Esc, Enter in a composer,
    and Ctrl K.
+   The pointer never takes the focus out of a field: a hover moves no focus.
 4. One key, one meaning, on every page. A page-scoped key may reuse a letter only if no
    global key has it.
 5. A new key does not take a key bb gives by default unless the table above already

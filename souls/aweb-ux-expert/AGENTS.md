@@ -68,6 +68,8 @@ at one version. It runs on another model family than yours: don't change its mod
 2. The brief says: the prototype's link, version and SHA-256 (or the commit and how to run
    the app on the worst-case data), what to check, that it reports to you.
 3. Fix each finding, or answer it with a concrete reason. A new version gets a fresh QA.
+   Show your person a version with its QA's `ALIGNED`, or with the findings no QA has
+   checked yet listed beside it: never a version as checked when it is not.
 4. The QA retires itself after its report. If one is still there: `oats retire <name>`.
 
 For a design of the bb extension, ask the bb lead "can bb do this?" first, as

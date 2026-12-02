@@ -14,7 +14,7 @@ string check refuses the words in the "Never" column in screen text (see `checks
 |---|---|---|
 | organization | The whole company or project: its teams, souls, capabilities and machines. Written in full. | workspace, org, namespace, Set-up |
 | team | A group inside the organization whose agents talk only to each other. Its people are who can start agents in it. | "Platform team" (no "team" after a name), group |
-| Admins | The team whose members may change the organization. A team like any other. | Admin team, admins |
+| Admins | The team whose members may change the organization. A team like any other. One of them is an admin; "admins", lower case, are its members. | Admin team, the admin team |
 | person | A human, with an id of their own. | user (on a screen), operator, human id |
 | agent | One running agent, with its own id. | bot, worker, session, instance |
 | soul | The type of an agent: its instructions and capabilities. Souls' description is "Templates for agent specialization" (agreed). | agent type, role, species |

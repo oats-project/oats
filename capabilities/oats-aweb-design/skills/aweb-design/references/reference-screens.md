@@ -17,7 +17,7 @@ made with Pepe from 27 Nov to 2 Dec 2026.
   - **As:** Admin or Member.
   - **Theme:** Light, Dark, a custom theme (Omarchy's Tokyo Night).
   - **Pieces:** Ready, Loading, Error.
-  - **Width:** 1440 px or 390 px.
+  - The bar has no width: resize the window to 1440, 767 or 390 px.
 - Phase 2 is in the code behind one flag, off. Ignore it.
 - The texts of descriptions (each team, soul and capability) are sample text.
 
@@ -28,8 +28,9 @@ made with Pepe from 27 Nov to 2 Dec 2026.
    screens are wrong, or the system has a gap: say which, to your person.
 3. The reference screens win over your memory of any earlier version.
 
-Known differences between version 67 and this system are listed in `drift-v67.md`. A design QA read of version 67 against this system is in the pull
-request that made version 2 of this skill.
+Known differences between version 67 and this system are listed in `drift-v67.md`. A design
+QA read of version 67 against this system is in the pull request that made version 2 of this
+skill.
 
 ## Earlier screens
 

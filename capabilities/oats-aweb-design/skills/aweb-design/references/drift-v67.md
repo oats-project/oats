@@ -93,3 +93,21 @@ All are design faults of the screens.
 | 74 | Dark theme | Failure colour, recessed and selected fills, and the readback grey are not bb's | `components.md`, Tokens |
 | 75 | Sidebar, Worst | The six-row limit of "Pages" counts the three built-in pages | `pages.md`, Sidebar |
 
+## Found by the proof design (2 Dec 2026)
+
+A fresh `aweb-ux-expert` designed a new page on a copy of version 67, and its two design QAs
+found these in the screens around it. All are design faults.
+
+| # | Where | The screens show | The system says |
+|---|---|---|---|
+| 76 | Every state dot | The unknown state is a square | `words.md`, Agent state: a dash |
+| 77 | Compact, touch | Touch sizes and the bottom drawer are undone by later CSS rules | `components.md`, Widths |
+| 78 | Home, a member | Admins' requests show as "wait for your yes" | `pages.md`, Home: a member sees "You asked" |
+| 79 | Any page as it loads | The focus goes to the request line | Rule 14: nothing takes the focus by itself |
+| 80 | Request line, "Threads" | Drafts and threads are shared by every page | `behaviour.md`, The request line: a draft and a thread belong to their page |
+| 81 | Request line | Send is square | bb's composer: Send is round |
+| 82 | Dark theme | `--destructive` is bb's `--destructive-text` | `components.md`, Tokens |
+| 83 | An empty field | Hover takes the focus from it | `keys.md`, rule 3: a hover moves no focus |
+| 84 | A team, an agent under a person | Left leaves the page | `pages.md`, A team, Keys: Left goes to the person |
+| 85 | A team, People | The count includes an agent whose owner "Couldn't check" | `words.md`: "could not check" is its own answer, never a person's |
+
