@@ -19,11 +19,10 @@ page pattern; **[QA]** the shapes below.
 
 - `packages/shared-ui` (components) and `apps/app` (pages). `packages/core-ui` has no
   components. The sidebar tree is the bundled plugin `plugins/thread-list`.
-- **The desktop app comes first** (Pepe, 2 Dec 2026). Mobile is kept possible, not built:
-  bb's mobile app is a WebView around the web app (`apps/mobile/README.md:6-11`), so its
-  screens are the compact form below. Keep the compact rules in every design, so nothing
-  built for the desktop blocks the mobile app later. Check the compact form in a narrow
-  desktop window.
+- **The desktop app is the main interface.** The web app is the same app in a browser. bb's
+  mobile app is a native shell around the web app, a WebView (`apps/mobile/README.md:6-11`),
+  so the mobile app's screens are the compact and touch forms below. Every design has its
+  wide, compact and touch forms.
 
 ## Widths
 
@@ -33,7 +32,7 @@ page pattern; **[QA]** the shapes below.
 | Compact | ≤ 767 px (`SUI/hooks/use-compact-viewport.tsx:10`) | The sidebar is a drawer (`APP/ui/sidebar.tsx:928`, width `min(86vw, 360px)`). Dialogs, popovers and menus are bottom drawers (`SUI/responsive-overlay.tsx:116-126`). Hover acts are a long press (`SUI/compact-long-press-menu.tsx:73`). The side panel is a shelf (`APP/secondary-panel/CompactSecondaryPanelShelf.tsx:36`). |
 | Coarse pointer | ≤ 767 px and touch | Rows 40 px, controls 36 px, icons 20 px, text one step up (`T:137-149`, `SUI/coarse-pointer-sizing.ts`). |
 
-No other breakpoint. The design QA checks the desktop app's window at 1440, 767 and 390 px.
+No other breakpoint. The design QA checks 1440, 767 and 390 px.
 
 ## Tokens (the aweb default theme)
 
@@ -137,8 +136,8 @@ and the shape given.
   screenshot test; an accessibility test.
 - Run the app on mock data: `apps/demo-server` serves the built web app on fixed fixtures,
   with no daemon or credentials. `tests/render-invariants` runs headless Chromium on a
-  scripted provider, in CI. For later: the mobile shell has Maestro flows
-  (`apps/mobile/e2e/flows`).
+  scripted provider, in CI. The mobile shell has Maestro flows (`apps/mobile/e2e/flows`)
+  and runs on a simulator against a fixture server (`apps/mobile/README.md:274-296`).
 - bb's `qa/` and `tests/qa` cover the server and the command line only, not the UI.
 
 ## What of bb calls home

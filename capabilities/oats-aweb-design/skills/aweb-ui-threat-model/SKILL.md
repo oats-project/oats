@@ -11,9 +11,9 @@ description: >-
 
 # The aweb app's UI threat model
 
-**Scope:** the desktop app first (Pepe, 2 Dec 2026): page content never reaches the system,
-and secrets are stored locally. The mobile app is later: its bridge and deep links have a
-short section of their own (threat 8).
+**Scope:** the desktop app in full (page content never reaches the system; secrets stored
+on the machine), and the web app. The mobile app's bridge and deep links have a short
+section of their own (threat 8).
 
 **Status:** written before the app's architecture. The build lead updates this skill when
 the app's architecture is written: the stores, the processes, the bridges and where each
@@ -126,9 +126,9 @@ A page, a panel tab or a command that a user or the aweb agent adds is code.
 - A secret scan of the change and of the built app.
 - Check: the CI run is linked from the verdict.
 
-### 8. Later: the mobile app
+### 8. The mobile app
 
-Not in the first version. When it comes: the bridge between the native shell and the page
+The bridge between the native shell and the page
 exposes named acts only; a deep link names one place, carries no secret, and acts only after
 the person's own act; secrets in the platform's secure store; bb's pairing and push
 accounts replaced (`references/components.md` in `aweb-design`, "What of bb calls home").

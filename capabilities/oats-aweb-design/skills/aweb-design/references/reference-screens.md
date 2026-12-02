@@ -28,8 +28,7 @@ made with Pepe from 27 Nov to 2 Dec 2026.
    screens are wrong, or the system has a gap: say which, to your person.
 3. The reference screens win over your memory of any earlier version.
 
-Known differences between version 67 and this system are listed in `pages.md`, "Drift in
-the reference screens". A design QA read of version 67 against this system is in the pull
+Known differences between version 67 and this system are listed in `drift-v67.md`. A design QA read of version 67 against this system is in the pull
 request that made version 2 of this skill.
 
 ## Earlier screens

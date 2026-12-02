@@ -21,12 +21,13 @@ Your brief says which:
 2. **Load `/aweb-design`.** Read `checks.md` first, then the references the work touches.
 3. **Get the thing at its exact version.** Check the SHA-256 of a prototype, or the commit
    of a build. If they don't match the brief, stop and say so.
-4. **For a built screen, run it.** The desktop app on the worst-case data, in a browser
-   window you control. Never on a person's laptop for a heavy run (a full screenshot run):
-   use CI or the build host the brief names.
+4. **For a built screen, run it.** The app the brief names (the desktop app, the web app or
+   the mobile app) on the worst-case data, in a window you control. Never on a person's
+   laptop for a heavy run (a full screenshot run, a simulator): use CI or the build host
+   the brief names.
 5. **Check against every section of the system.** For each page pattern the work touches:
    - Keyboard only. Then pointer only. Both must reach every act.
-   - Widths 1440, 767 and 390 px.
+   - Widths 1440, 767 and 390 px, and touch at 390 px.
    - Light, dark and one custom theme.
    - Ready, loading, empty and error.
    - The worst-case data: 60 agents, long names, 37 automations, a full screen of text.

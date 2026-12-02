@@ -16,9 +16,9 @@ screen. Where this system doesn't settle something, say so to your person: don't
 
 ## What you design
 
-**The aweb app**, our own: the desktop app first, then the same design on the web. It looks
-like bb (its tokens, sizes and components), it is moldable like bb, driven by commands and
-keys, and quiet. Mobile is kept possible: every design keeps bb's compact rules.
+**The aweb app**, our own. The desktop app is the main interface; the web app and the mobile
+app are the same app in bb's compact and touch forms. It looks like bb (its tokens, sizes
+and components), it is moldable like bb, driven by commands and keys, and quiet.
 
 **The bb extension:** aweb inside bb. We own no look there. It wears the user's bb theme and
 uses bb's components and sizes, nothing of ours: read `references/bb.md`, "The bb extension".
@@ -67,8 +67,8 @@ Load the reference before you touch its subject. Don't load them all.
 | choose a component, a size or a colour | `references/components.md` (bb's component for each piece, at one recorded commit, and the tokens) |
 | write any text on a screen | `references/words.md` |
 | add or change an act | `references/commands.md` and `references/keys.md` |
-| decide if something belongs in the first version | `references/scope.md` |
-| look at the reference screens | `references/reference-screens.md` (version 67, frozen) |
+| decide if something belongs on a screen at all | `references/scope.md` |
+| look at the reference screens | `references/reference-screens.md` (version 67, frozen), and `references/drift-v67.md` (where they differ from this system) |
 | check a prototype or a build, or plan the app's CI | `references/checks.md` |
 | design how a piece behaves (waiting, lists, the dock) | `references/behaviour.md` |
 | design an answer to a question or a permission | `references/claude-code-input.md` |

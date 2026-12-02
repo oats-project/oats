@@ -22,7 +22,7 @@ what, on which data, and what a verdict must carry.
 | Check | Who | What |
 |---|---|---|
 | Mechanical rules | CI, on every push | The lints and tests marked **[lint]**, **[test]**, **[shot]** and **[a11y]** in this system (table below). Screenshots of each page pattern on the worst-case data, compared with the last accepted ones. A dependency audit and a secret scan. |
-| Built screens | `aweb-design-qa`, fresh, at the head | Runs the desktop app on the worst-case data. Keyboard only, then pointer only. Window widths 1440, 767 and 390 px. Light, dark and one custom theme. Against every section of this system. (The mobile app is not a check of the first version.) |
+| Built screens | `aweb-design-qa`, fresh, at the head | Runs the app the change touches (the desktop app; the web app or the mobile app when the change reaches them) on the worst-case data. Keyboard only, then pointer only. Widths 1440, 767 and 390 px; touch at 390 px. Light, dark and one custom theme. Against every section of this system. |
 | Design | `aweb-ux-expert` | The design verdict: the built screen is the designed one. It reads the design QA's verdict and says, for each finding, a fault in the build or a gap in the system. |
 | Code quality | `code-reviewer`, fresh, at the head | As for any change. Its brief says: the app is a clone of bb's UI, so bb's own conventions (the app repository's `AGENTS.md`) hold; design and security have their own reviewers; the lints below are the app's own and are not to be weakened. |
 | Security | `aweb-security-reviewer`, fresh, at the head | By the app's threat model (the `aweb-ui-threat-model` skill). |
@@ -32,8 +32,8 @@ Order: CI green first; then the design QA; then the design verdict, code review 
 head needs new verdicts, except where a reviewer says the change since its head can't touch
 what it checked (and says why).
 
-**Heavy runs** (a full screenshot run, later a mobile simulator) go to CI or a build host.
-Never to a person's laptop.
+**Heavy runs** (a full screenshot run, a mobile simulator) go to CI or a build host. Never to
+a person's laptop.
 
 ## The worst-case data set
 

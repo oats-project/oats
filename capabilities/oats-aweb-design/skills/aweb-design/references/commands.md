@@ -118,7 +118,7 @@ page's acts are there and named the same as on the screen.
 | Threads with the aweb agent | — | The aweb agent's sheet, with more than one thread |
 | Stop the aweb agent's reply | — | While it answers |
 
-## Not in the first version
+## Phase 2
 
-The reference screens keep phase 2 commands behind one flag, off: "Turn off sandboxes on
+The reference screens keep the spec's phase 2 commands behind one flag, off: "Turn off sandboxes on
 <machine>", "Limit what agents can reach". Never draw them.
