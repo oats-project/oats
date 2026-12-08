@@ -71,7 +71,7 @@ const SPAWN_ARG_RULES = {
   // word), and only one the kernel lists (`backendsListed`, below).
   backend: { flag: "--backend", re: { test: (value) => value === "tmux" || sessionProviderName(value) } },
   // The flag is the kernel's (harness-names.mjs harnessFlag): the caller names it, never guessed.
-  harness: { flag: null, re: /^(pi|claude|codex)$/ },
+  harness: { flag: null, re: /^(pi|claude|codex|antigravity)$/ },
   // A configuration's name, or the word that selects none (launch-contract.mjs LAUNCH_CONFIG_NONE), which this rule admits.
   launchConfig: { flag: "--launch-config", re: /^[a-z0-9][a-z0-9._-]*$/i },
   server:  { flag: "--server",  re: /^[a-z0-9][a-z0-9-]{0,63}$/ },          // registered server id (remote route)

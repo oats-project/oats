@@ -604,7 +604,7 @@ split into sections) is `packages/client/roster-sections.mjs`.
 - **A roster row** (slice 1): a 44px `.ctx-tree-row` box (the button 40px inside 2px transparent borders, the dot
   centred on it) of two lines, `.ctx-name` and `.ctx-meta.ctx-row-detail`, the shared row facts
   (`packages/client/roster-row-facts.mjs` `rosterRowFacts`, for the TUI too): the display name, then
-  the harness's mark (identity-marks.mjs `createHarnessMark`: Claude's, Codex's or Pi's own shape, 10px,
+  the harness's mark (identity-marks.mjs `createHarnessMark`: Claude's, Codex's, Pi's or Antigravity's own shape, 10px,
   monochrome in --tree-link, the faintest ink held at 3:1 on the row's fills and lighter than the line's --muted,
   aria-hidden, none for another harness; slice 3d, Joan's decision 2026-11-22 ("yes but monochrome a bit more
   discrete"), on Juan's request, superseding slice 1's removal; the row's title keeps "harness · model"), then `<soul>`, and ` · <machine>` only for another

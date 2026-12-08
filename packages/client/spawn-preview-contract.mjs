@@ -158,8 +158,9 @@ export const instanceSuggestSupported = cli => cli?.ok === true && absolute(cli.
 /** Feature spawn-apply-suggest-name (awebai/oats#1490 §3): an apply with `--suggest-name` names its instance itself, on the
  *  machine that spawns. Routed, the host must advertise it too: the route refuses the flag toward one that doesn't. */
 export const APPLY_SUGGEST_FEATURE = 'spawn-apply-suggest-name';
-/** The harnesses a suggest-name call may name (codex answers numbered, `unsupported-harness`, with no call). */
-export const SUGGEST_HARNESSES = ['claude', 'pi', 'codex'];
+/** The harnesses a suggest-name call may name (codex and antigravity answer numbered, `unsupported-harness`, with no
+ *  call). The dialog names antigravity only when the kernel lists it, so only a kernel that takes it is asked. */
+export const SUGGEST_HARNESSES = ['claude', 'pi', 'codex', 'antigravity'];
 /** `oats instance suggest-name`'s answer, `{ name?, naming }`, or null when it is malformed: `naming` as a preview's
  *  (namingOf), and `name` exactly when it was suggested. */
 export function instanceSuggestion(v) {

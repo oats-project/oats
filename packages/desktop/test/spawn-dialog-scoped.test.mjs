@@ -12,6 +12,7 @@ import { identityCSS } from '../renderer/identity-marks.mjs';
 import { spawnProblem } from '../../client/spawn-messages.mjs';
 import { spawnText } from '../renderer/spawn-words.mjs';
 import { cli as CLI, kernel, ROOT, target, view, deferred } from './helpers/spawn-preview-fixture.mjs';
+import { harnessList } from '../../client/harness-names.mjs';
 
 const themeCSS = readFileSync(new URL('../renderer/theme.css', import.meta.url), 'utf8');
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -71,6 +72,18 @@ test('scoped layout: no chooser, the identity header names the soul and where it
   // A narrower window never clips it: the cap is the viewport less the modal's 24px padding, not 100%
   // (the modal's centring grid track grows to the dialog, so a percentage would not cap it).
   assert.equal(u.style(u.ui.dialog).maxWidth, 'calc(100vw - 48px)'); assert.equal(u.style(u.q('.spawn-columns')).gridTemplateColumns, '360px minmax(0,1fr)');
+});
+
+test('the Harness choices are the kernel\'s own list: antigravity only from a kernel that lists it', async t => {
+  // The probe's `harnesses`, read as the server reads it (harness-names.mjs harnessList), is the dialog's cli().harnesses.
+  const probe = harnesses => ({ features: ['harness'], harnesses });
+  for (const [harnesses, offered] of [[['pi', 'claude', 'codex'], ['Pi', 'Claude Code', 'Codex']],
+    [['pi', 'claude', 'codex', 'antigravity'], ['Pi', 'Claude Code', 'Codex', 'Antigravity']]]) {
+    const u = mount(t, { layout: 'scoped', cli: { ...PURPOSE_CLI, harnesses: harnessList(probe(harnesses)) } }); await settle();
+    const options = [...u.q('select.fruntime').options];
+    assert.deepEqual(options.map(o => o.textContent), ['Default', ...offered], harnesses.join());
+    assert.deepEqual(options.map(o => o.value), ['', ...harnesses]);
+  }
 });
 
 test('the origin subline: a package soul says its package and version; an external soul its origin', async t => {

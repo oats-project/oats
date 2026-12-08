@@ -8,7 +8,7 @@
 
 ## 1. What OATS is, in one paragraph
 
-OATS lets a person or a company run a **team of AI agents** (Claude, Codex or Pi sessions) that each have a durable role, their own tools and knowledge, and a place to work. The unit you design and keep is a **soul** (a role, like "release manager"). The unit that actually runs is an **instance** (a working session of that soul, with its own folder and task). Everything a soul needs (tools, instructions, knowledge, messaging) comes from **Git repositories** the organisation already has, gathered into one **workspace**. OATS never "installs" anything globally: when an instance starts, OATS copies exactly what that soul needs into the instance's own folder, and records where each piece came from.
+OATS lets a person or a company run a **team of AI agents** (Claude, Codex, Pi or Antigravity sessions) that each have a durable role, their own tools and knowledge, and a place to work. The unit you design and keep is a **soul** (a role, like "release manager"). The unit that actually runs is an **instance** (a working session of that soul, with its own folder and task). Everything a soul needs (tools, instructions, knowledge, messaging) comes from **Git repositories** the organisation already has, gathered into one **workspace**. OATS never "installs" anything globally: when an instance starts, OATS copies exactly what that soul needs into the instance's own folder, and records where each piece came from.
 
 **The design promise to users:** *you can always see what an agent is made of, where every part came from, and why it's there.*
 
@@ -155,7 +155,7 @@ preview → spawn → (start / restart / attach) → … → retire
 ```
 
 - **Spawn** creates the instance folder, copies the capabilities in, records provenance, and optionally starts a session.
-- **Start / restart** runs the session in tmux, with a **harness** (Claude, Codex or Pi) and a model.
+- **Start / restart** runs the session in tmux, with a **harness** (Claude, Codex, Pi or Antigravity) and a model.
 - **Attach** opens the live terminal.
 - **Retire** preserves any unfinished work, runs each capability's cleanup (e.g. revokes the messaging identity), and removes the folder.
 
@@ -183,7 +183,7 @@ When the workspace moves on (a member pushes, a package version is bumped), exis
 
 ### 6.5 Terminology the UI should use
 
-- **Harness**, not "runtime" (Claude, Codex, Pi).
+- **Harness**, not "runtime" (Claude, Codex, Pi, Antigravity).
 - **Core capabilities**, not "layers".
 - **Soul / instance**, not "agent type / agent" (though "agent" is fine in casual copy).
 - **Repo-owned** capability: usable only by souls of its own repo.
@@ -236,7 +236,7 @@ When the workspace moves on (a member pushes, a package version is bumped), exis
 - **Lock**: the exact commit + fingerprint of each package, per deployment.
 - **Team**: a messaging team, by its label; shared (in the workspace) or local (one machine).
 - **Default team**: the team every instance on a machine is in; a soul may have its own default there.
-- **Harness**: what runs the agent session (Claude, Codex, Pi).
+- **Harness**: what runs the agent session (Claude, Codex, Pi, Antigravity).
 - **Work mode**: where an instance works (worktree, checkout, attached, directory, workspace).
 - **Drift**: an instance built from an older state than the workspace's current one.
 - **Repo-owned capability**: usable only by souls of its own repo.

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { SOUL_COLORS, normalizeSoulColor, colorForIdentity, soulColor } from '../../client/soul-colors.mjs';
-import { createSoulMark, createCapabilityMark, createRuntimeBadge, harnessName, identityCSS, markText } from '../renderer/identity-marks.mjs';
+import { createSoulMark, createCapabilityMark, createRuntimeBadge, createHarnessMark, harnessName, identityCSS, markText } from '../renderer/identity-marks.mjs';
+import { HARNESS_NAMES } from '../../client/harness-names.mjs';
 
 const soul = { agentsRoot: '/team/one/shared/agents', name: 'dev', server: 'host-one' };
 
@@ -100,7 +101,7 @@ const PI_BADGE = { viewBox: '0 0 560 560', paths: ['M420 280H280V140H0V0H420V280
 
 test('harness marks are static, currentColor-painted geometry; Pi is the press-kit badge verbatim', t => {
   const dom = new JSDOM('<body></body>'); t.after(() => dom.window.close()); const doc = dom.window.document;
-  const marks = Object.fromEntries(['claude', 'pi', 'codex'].map(key => [key, createRuntimeBadge(doc, key).firstElementChild]));
+  const marks = Object.fromEntries(['claude', 'pi', 'codex', 'antigravity'].map(key => [key, createRuntimeBadge(doc, key).firstElementChild]));
   assert.equal(marks.pi.getAttribute('viewBox'), PI_BADGE.viewBox);
   assert.deepEqual([...marks.pi.children].map(path => path.getAttribute('d')), PI_BADGE.paths);
   assert.equal(marks.pi.getAttribute('fill'), 'currentColor', 'the theme, not the file\'s prefers-color-scheme style, picks the colour');
@@ -112,6 +113,11 @@ test('harness marks are static, currentColor-painted geometry; Pi is the press-k
   assert.equal(marks.codex.getAttribute('stroke-linecap'), 'round');
   // >= ~1.25px at the smallest (16px) badge: the stroke is 2.25/24 of the tile.
   assert.ok(Number(marks.codex.getAttribute('stroke-width')) * 16 / 24 >= 1.25);
+  // Antigravity's is OATS's own drawing too (harness-marks/README.md): stroked, round-capped, its own geometry.
+  assert.equal(marks.antigravity.getAttribute('stroke'), 'currentColor'); assert.equal(marks.antigravity.getAttribute('fill'), 'none');
+  assert.equal(marks.antigravity.getAttribute('stroke-linecap'), 'round'); assert.equal(marks.antigravity.getAttribute('viewBox'), '0 0 24 24');
+  assert.ok(Number(marks.antigravity.getAttribute('stroke-width')) * 16 / 24 >= 1.25);
+  assert.notDeepEqual([...marks.antigravity.children].map(p => p.getAttribute('d')), [...marks.codex.children].map(p => p.getAttribute('d')));
   for (const [key, svg] of Object.entries(marks)) {
     for (const el of [svg, ...svg.querySelectorAll('*')]) {
       assert.ok(el.localName === 'svg' || el.localName === 'path', `${key}: only <svg> and <path>`);
@@ -159,11 +165,22 @@ for (const theme of ['light', 'solarized', 'dark']) test(`${theme}: real marker 
     const css = dom.window.getComputedStyle(mark);
     assert.equal(css.background, `var(--soul-${color}-bg)`); assert.equal(css.color, `var(--soul-${color}-fg)`);
   }
-  for (const runtime of ['pi', 'claude', 'codex']) for (const target of ['#sidebar', '.sname']) {
+  for (const runtime of ['pi', 'claude', 'codex', 'antigravity']) for (const target of ['#sidebar', '.sname']) {
     const mark = createRuntimeBadge(doc, runtime); doc.querySelector(target).append(mark);
     const css = dom.window.getComputedStyle(mark);
     assert.equal(css.background, `var(--runtime-${runtime}-bg)`); assert.equal(css.color, `var(--runtime-${runtime}-fg)`);
   }
+});
+
+test('antigravity is named Antigravity and draws its own mark on a roster row; an unknown harness still draws none', t => {
+  assert.equal(HARNESS_NAMES.antigravity, 'Antigravity');
+  assert.equal(harnessName('antigravity'), 'Antigravity');
+  const dom = new JSDOM('<body></body>'); t.after(() => dom.window.close()); const doc = dom.window.document;
+  const mark = createHarnessMark(doc, 'antigravity');
+  assert.equal(mark.namespaceURI, SVG_NS); assert.equal(mark.localName, 'svg');
+  assert.equal(mark.getAttribute('class'), 'runtime-mark ctx-harness'); assert.equal(mark.getAttribute('aria-hidden'), 'true');
+  assert.equal(createRuntimeBadge(doc, 'antigravity').dataset.runtime, 'antigravity');
+  for (const value of ['opencode', 'antigravity2', 'agy', '', null, 42]) assert.equal(createHarnessMark(doc, value), null, String(value));
 });
 
 test('pure color module is served and packaged with the shared home without IO or random dependencies', () => {

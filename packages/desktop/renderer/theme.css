@@ -94,10 +94,12 @@
      held at AA though a mark needs only 3:1. Claude: the ivory spark on our
      own terracotta (not Anthropic's Clay), the same in every theme. Pi: the
      pi.dev badge in its own dark-scheme #f6f6f6 on a quiet tile. Codex: an
-     inverse tile, light here, dark in the light themes. */
+     inverse tile, light here, dark in the light themes. Antigravity: a pale
+     ring on our own deep teal (not Google's colours), the same in every theme. */
   --runtime-claude-bg: #b4532f; --runtime-claude-fg: #fff7ea;
   --runtime-pi-bg: #292e42; --runtime-pi-fg: #f6f6f6;
   --runtime-codex-bg: #c0caf5; --runtime-codex-fg: #1a1b26;
+  --runtime-antigravity-bg: #1d5f74; --runtime-antigravity-fg: #f3fbff;
   --runtime-unknown-bg: #5f5f5a; --runtime-unknown-fg: #ffffff;
 }
 [data-theme="light"] {
@@ -156,6 +158,7 @@
   --runtime-claude-bg: #b4532f; --runtime-claude-fg: #fff7ea;
   --runtime-pi-bg: #efefeb; --runtime-pi-fg: #111111;
   --runtime-codex-bg: #24292f; --runtime-codex-fg: #f6f8fa;
+  --runtime-antigravity-bg: #1d5f74; --runtime-antigravity-fg: #f3fbff;
   --runtime-unknown-bg: #5f5f5a; --runtime-unknown-fg: #ffffff;
 }
 [data-theme="solarized"] {
@@ -209,6 +212,7 @@
   --runtime-claude-bg: #b4532f; --runtime-claude-fg: #fff7ea;
   --runtime-pi-bg: #ebe3c9; --runtime-pi-fg: #111111;
   --runtime-codex-bg: #37424a; --runtime-codex-fg: #fdf6e3;
+  --runtime-antigravity-bg: #1d5f74; --runtime-antigravity-fg: #f3fbff;
   --runtime-unknown-bg: #5f5f5a; --runtime-unknown-fg: #ffffff;
 }
 
@@ -369,6 +373,9 @@ select.field:disabled { background-color: var(--surface-2); color: var(--faint);
 }
 :is(#app, .oats-view) .runtime-badge[data-runtime="codex"], .runtime-badge[data-runtime="codex"] {
   background: var(--runtime-codex-bg); color: var(--runtime-codex-fg);
+}
+:is(#app, .oats-view) .runtime-badge[data-runtime="antigravity"], .runtime-badge[data-runtime="antigravity"] {
+  background: var(--runtime-antigravity-bg); color: var(--runtime-antigravity-fg);
 }
 :is(#app, .oats-view) .runtime-badge[data-runtime="unknown"], .runtime-badge[data-runtime="unknown"] {
   background: var(--runtime-unknown-bg); color: var(--runtime-unknown-fg);
