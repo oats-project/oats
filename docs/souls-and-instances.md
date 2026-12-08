@@ -366,8 +366,11 @@ user's:
   `agy`'s built-ins), read beside the home's own;
 - the binary, which updates itself in place in the background.
 
-A spawn's first launch adds one `trustedWorkspaces` entry, the home's exact
-path, written by `agy`, and conversation data; a retire takes back nothing. A
+A spawn's first launch adds one `trustedWorkspaces` entry, written by `agy`,
+and conversation data; a retire takes back nothing. The entry is the path
+`agy` was started in, as tmux gave it: a spawn starts it in the home as
+spelled and a start in its real path, so a home reached through a symlink
+asks twice and gets two entries. A
 home path is never reused, so a stale entry trusts a directory that no longer
 exists.
 

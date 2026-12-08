@@ -134,7 +134,11 @@ Step 3 is wider than Claude's normalization on purpose, and only as far as
 the captures), which a joining space would break. A path that differs from the
 home's only by whitespace would also match; `agy` names the directory OATS
 started it in, as tmux gave it (its `$PWD`): through a symlink it shows the
-link, and under `$HOME` the whole path, never `~`. Anything else on the screen, the options in another order, the
+link, and under `$HOME` the whole path, never `~`. Recorded frame by frame (every
+distinct frame, read about every 100 ms, three fresh starts at 80x24 and
+120x40), a start in a new directory paints the sign-in spinner and then the
+question, never its session screen first, so no start in a new directory ends
+with no key before the question. Anything else on the screen, the options in another order, the
 selection (`>`) on `No, exit`, another directory or a parent of it, is no
 match: no key, and the start ends `blocked` once that screen has held still for
 2 s.

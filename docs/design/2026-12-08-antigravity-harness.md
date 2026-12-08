@@ -141,7 +141,8 @@ the start with no key.
 
 | | Adds to the user's state | Retire takes back |
 |---|---|---|
-| a spawn's first launch | one `trustedWorkspaces` entry, the home's exact path (written by `agy`); a conversation, its transcript and history lines | nothing |
+| a spawn's first launch | one `trustedWorkspaces` entry, the path `agy` was started in as tmux gave it (written by `agy`); a conversation, its transcript and history lines | nothing |
+| the first start of a home reached through a symlink | a second entry, its real path (a start runs `agy` there) | nothing |
 | each later start | conversation data | nothing |
 
 Retire leaves the trust entry. Removing it would mean OATS editing a file it doesn't own, under
