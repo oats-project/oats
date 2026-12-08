@@ -427,3 +427,46 @@ test("wake-held is not a claim and carries no waitingOnYou; the Desktop's events
   assert.ok(out, "a new kind refuses no read");
   assert.equal(out.events[1].kind, "wake-held");
 });
+
+test("an agy home's screen holds its wake as a claim does: the input's screen refusal is a hold (held.screen), since stands across ticks, one wake-held row, then it delivers once", () => {
+  const d = deployment();
+  boundary(d);
+  const j = job(d);
+  // The input's own refusal on agy's screen (lib/core.mjs antigravityScreenRefusal): nothing typed.
+  let screen = "dialog";
+  const input = j.io.input;
+  j.io.input = (home, text) => {
+    if (screen) throw Object.assign(new Error(`dev-1: agy shows a dialog, so nothing was sent`), { code: "E_SESSION_PROMPT_OPEN", details: { screen } });
+    return input(home, text);
+  };
+  const since = "2026-09-07T10:00:00.000Z";
+  assert.deepEqual(j.tick("2026-09-07T10:00:00Z"), { workspace: d.ws, id: "w", minute: "2026-09-07T10:00", action: "skipped", reason: "waiting-on-you", pending: true, held: { since, claimReason: null, producer: null, screen: "dialog" } });
+  screen = "draft";
+  const later = j.tick("2026-09-07T10:01:00Z");
+  assert.deepEqual([later.action, later.reason, later.pending, later.held], ["skipped", "waiting-on-you", true, { since, claimReason: null, producer: null, screen: "draft" }], "the same hold: since stands, what holds it updates");
+  screen = "unrecognized";
+  assert.deepEqual(j.tick("2026-09-07T10:02:00Z").held, { since, claimReason: null, producer: null, screen: "unrecognized" }, "a screen it does not recognise holds too");
+  assert.deepEqual(j.shown().lastRun.held, { since, claimReason: null, producer: null, screen: "unrecognized" });
+  const rows = heldRows(d);
+  assert.equal(rows.length, 1, "one row at the start of the hold");
+  assert.deepEqual(rows[0].data, { schedule: "w", since, claimReason: null, producer: null, screen: "dialog" });
+  assert.deepEqual(j.inputs, []);
+  screen = null;
+  assert.equal(j.tick("2026-09-07T10:03:00Z").action, "delivered");
+  assert.deepEqual(j.inputs, ["hello"], "delivers once");
+  assert.equal("held" in j.shown().lastRun, false);
+  // Refused just before its Enter: the wake's text is in agy's line, and the record says so.
+  const pasted = deployment();
+  boundary(pasted);
+  const p = job(pasted);
+  p.io.input = () => { throw Object.assign(new Error("dev-1: agy showed a dialog just before the Enter"), { code: "E_SESSION_PROMPT_OPEN", details: { screen: "dialog", unsubmitted: true } }); };
+  assert.deepEqual(p.tick("2026-09-07T10:00:00Z").held, { since, claimReason: null, producer: null, screen: "dialog", unsubmitted: true });
+  assert.deepEqual(heldRows(pasted)[0].data, { schedule: "w", since, claimReason: null, producer: null, screen: "dialog", unsubmitted: true });
+  // Any other refusal of a tmux input is no hold, as before.
+  const other = deployment();
+  boundary(other);
+  const k = job(other);
+  k.io.input = () => { throw Object.assign(new Error("a permission prompt is open"), { code: "E_SESSION_PROMPT_OPEN" }); };
+  const run = k.tick("2026-09-07T10:00:00Z");
+  assert.deepEqual([run.action, run.reason, run.pending, "held" in run], ["skipped", "input refused: a permission prompt is open", true, false]);
+});

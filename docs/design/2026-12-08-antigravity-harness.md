@@ -1,9 +1,9 @@
 # The Antigravity CLI as a harness: `antigravity`
 
 **Status:** sections 1, 3, 4 and 5 ship in 0.70.9: the name, the trust question at launch, the
-launch with its naming, and the Desktop. Section 2's proposal is **not in 0.70.9**: on the project
-owner's direct word the release goes out without waiting for the other side's answer on the
-contract additions, and section 2 follows in a later release (what that leaves open: section 6).
+launch with its naming, and the Desktop. On the project owner's direct word 0.70.9 went out without
+waiting for the other side's answer on section 2's contract additions; section 2 ships in 0.70.10,
+as proposed, with what the build added under "As built".
 This is a patch-release exception to the freeze on this repository
 ([hold oats-project/oats#2152](https://github.com/oats-project/oats/issues/2152)), on the project
 owner's direct word: this harness and nothing else.
@@ -69,17 +69,16 @@ So no hook-built claim can cover this harness's dialogs, and this change install
 | footer `esc to cancel` with no dialog | a turn is running; typed input is queued and runs as the next prompt |
 | empty input line and `? for shortcuts` | idle |
 
-**Not in 0.70.9.** The host wake broker holds messages back only on states an `agy` tmux home
-never reads (it inspects `unknown`), and a scheduled wake holds only on a `permission` or
-`question` claim, which no hook writes for an `agy` home (nothing reports its dialogs). So until the
-proposal below ships, mail, chat and scheduled wakes alike are typed whenever the session runs, mid-turn included, and `agy` queues a line typed mid-turn and runs
-it as the next prompt. A message or wake that arrives while a dialog is open can answer it: its Enter
-confirms the selected option, preselected Yes unless the pasted text moved the selection; one that arrives on a person's draft is appended to it and submitted with it.
-`--yolo` removes the permission dialogs. A claim set by hand (`oats instance waiting set`) holds as
-on any tmux home: `permission` refuses every input, the broker's included, and `question` holds a
-scheduled wake; nothing sets or clears one from the screen.
+**In 0.70.9** nothing reads the screen. The host wake broker holds messages back only on states an
+`agy` tmux home never reads (it inspects `unknown`), and a scheduled wake holds only on a
+`permission` or `question` claim, which no hook writes for an `agy` home. So mail, chat and
+scheduled wakes alike are typed whenever the session runs: onto a dialog, whose Enter confirms the
+preselected Yes, and onto a person's draft, which is submitted with them. A claim set by hand
+(`oats instance waiting set --producer <id> --reason permission|question --home <home>`) holds as on
+any tmux home, until it is cleared or the session starts again. The proposal below closes this in
+0.70.10.
 
-**The proposal** (contract, for a later release):
+**The proposal** (contract; 0.70.10):
 
 1. **`oats session input` refuses over an Antigravity dialog or draft.** For a home whose harness is
    `antigravity`, the kernel captures the pane's visible screen under the input's existing
@@ -103,6 +102,47 @@ scheduled wake; nothing sets or clears one from the screen.
    so a client that knows only those must read any other value as `unknown`.
 4. **Readiness** warns `antigravity-screen-unrecognized` when the last screen read matched none of
    the known shapes, naming the `agy` version, so a delivery the kernel holds doesn't go unexplained.
+
+**As built** (0.70.10):
+
+- **The reading** (`lib/antigravity-screen.mjs`, `antigravityScreenReading`) is of the visible
+  screen only (`tmux capture-pane -p`, no history and no joined lines), as the fixtures were
+  recorded: `dialog` when a dialog's words show anywhere on it (`Requesting permission for:`,
+  `Run this command?`, the trust question, `↑/↓ Navigate`); `draft` when the input line, the text row
+  above the footer, holds anything but its mode's hint, above a footer `agy` draws (`? for
+  shortcuts`, `esc to cancel`, or the status fields alone, as under a draft); `idle` and `working`
+  with an empty input line above `? for shortcuts` and `esc to cancel`; anything else is
+  unrecognised. The permission dialog and a draft typed mid-turn were recorded for this build.
+- **The input** reads it under its lock, after the claims and before any key, the Enter for a paste
+  an earlier input left unsubmitted included. Its refusal carries `details.screen`: `dialog`,
+  `draft` or `unrecognized`. It reads it again once the paste has settled, just before the Enter
+  (`antigravityPastedReading`; the expert's decision after review round 1): the input box holding
+  the input's text alone, all whitespace aside, or `agy`'s placeholder for it, or an idle or working
+  screen, takes the Enter. `agy` 1.5.26 shows a paste of 30 lines as `[Pasted text #N +30 lines]`
+  and one of 1500 characters as `[Pasted text #N 1500 chars]`; 10 lines and 500 characters show as
+  text (seen live). Anything else sends no Enter and refuses `E_SESSION_PROMPT_OPEN` with
+  `details.unsubmitted: true` (a scheduled wake's `held.unsubmitted`): the text is left in the
+  line, never cleared, so the next input finds a draft and refuses, and delivery waits until a
+  person answers the dialog and sends or clears the line.
+- **A scheduled wake** is held by that refusal: the run is `skipped`, `waiting-on-you`, pending,
+  with `held: {since, claimReason: null, producer: null, screen, unsubmitted?}` and one `wake-held` event, as a
+  claim's hold is recorded. There is no read ahead of the input's own.
+- **Chat while working:** the broker defers only mail on `working`, so a chat, a waiting sender's
+  included, is typed mid-turn, and `agy` queues a line typed mid-turn and runs it as the next prompt
+  (probe). On `blocked` the input's own refusal holds chat as well as mail.
+- **Inspect** reads the screen of an `agy` tmux home whose harness runs, in `oats session inspect`'s
+  own answer only; a read that fails leaves `unknown`. It records nothing. The kernel's other
+  readers of a session (`oats status`, the stop and retire plans, whose revisions hash its state,
+  an upgrade's check, a scheduled wake's look) read `unknown`, as before, so a screen that moves
+  between a plan and its apply doesn't make the plan stale.
+- **Readiness** reads the last screen an input read, which the kernel keeps beside the input's lock,
+  outside the home. The version it names is what `agy` answers to `--version` when readiness is
+  read, the executable taken from the host's side only (the home's antigravity launch configuration
+  in the deployment or on this machine, else `agy` on PATH), never from the home's own record, which
+  its agent can write. The version that drew the screen can't be read from the pane.
+- **One feature word**, `session-input-screen-refusal`. `wakeHold: "on-screen"` and inspect's new
+  states need none: a client reads a `wakeHold` it doesn't know as `unknown`, and takes `idle`,
+  `working` and `blocked` as it does from a provider home.
 
 What this doesn't cover is in section 6.
 
@@ -166,7 +206,10 @@ harness's own history. Both are listed in the limits.
   needed. With no Git repository around the home, it reads no parent's `AGENTS.md`.
 - **Skills:** it reads `<home>/.agents/skills/` natively, where every home already has them.
 - **Model:** `--model`, in `agy`'s own words (`agy models` lists them). Absent, the account's
-  default is used.
+  default is used. A bare id is passed as it is: the kernel doesn't ask `agy models`, which asks
+  Google's service for the account's list, at every launch. Given an id it doesn't list (a Claude
+  id, say), `agy` 1.5.26 runs the account's default model, shown only in its banner and status row
+  (seen live).
 - **Yolo:** `--dangerously-skip-permissions`, only on the explicit opt-in.
 - **Task:** `-i` starts the session with a prompt.
 - **Running:** `agy` is a plain non-shell process in the pane. Inspect's harness-agnostic check
@@ -190,30 +233,42 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
 
 ## 6. Not covered (the honest list)
 
-- **Section 2 is not in 0.70.9.** Nothing holds a message or a scheduled wake back from an open
-  `agy` dialog or a person's draft: it can answer the dialog (preselected Yes), or is appended to the
-  draft and submitted with it. The items below about the screen read apply once section 2 ships.
-
-- **The inspect-to-input window.** A key a person presses between the screen read and the paste is
-  not seen. The read is done under the input's own serialization, immediately before the paste, so
-  the window is milliseconds, but it is not zero.
-- **Typing by other routes.** A person typing straight into the terminal while the broker's paste
-  lands, and any tool that types into the pane without `oats session input`, are not covered.
+- **A kernel before 0.70.10** reads no screen: on 0.70.9 a message or a scheduled wake can answer
+  an open `agy` dialog (preselected Yes) or be submitted with a person's draft (section 2, "In
+  0.70.9"). A repainted trust question or session screen ends the start `blocked` there as here.
+- **The read-to-Enter window.** The screen is read again just before the Enter, so the window is
+  the milliseconds between that read and the Enter: a dialog `agy` opens in them, or a key a person
+  presses, is still met by the Enter (a dialog's preselected Yes). It is not zero.
+- **A pasted text left in the line.** An input refused after its paste (`details.unsubmitted`)
+  leaves its text in `agy`'s input line. If a person then sends the line, and the caller sends the
+  text again, it arrives twice; a scheduled wake is retried by rule, so word wake messages so that
+  receiving one twice is harmless.
+- **Typing by other routes.** Any tool that types into the pane without `oats session input` is not
+  covered.
 - **Screen reading is versioned evidence.** It holds for the screens recorded from `agy` 1.5.26. A
-  new `agy` that repaints is held (fail closed) and reported, not typed into. Then the fixtures need
-  updating.
+  new `agy` that draws them otherwise ends its start `blocked` and has every input refused, with
+  readiness `antigravity-screen-unrecognized` naming its version, rather than typed into. Then the
+  fixtures need updating.
+- **A screen with a dialog's words in it** (an agent's reply, or a sent message, that quotes `Run
+  this command?`, say) reads `blocked` while they show, and every input is refused `dialog`. `agy`
+  echoes each sent line into its transcript, so an input that quotes them holds the home once it
+  is sent, until the words scroll off; nothing the kernel does scrolls them, since its refusal
+  stops every input that could: a person, or the agent's own work, has to. Failing closed is the
+  choice. Only an input's own text, alone in the input box at the read before its Enter, is not
+  searched for them.
 - **Shared user state** (section 3): the sign-in, the settings and trust list, the user's personal
   skills seen by every agent, and conversation history, shared across homes and with the person's
   own `agy` use. A retire leaves the trust entry and the history.
 - **The binary updates itself** under a running deployment. A launch pin's check can't hold it.
 - **Activity on the roster:** `activity` stays `null`, as for Codex. The screen reading feeds
-  delivery, not the roster.
+  delivery and inspect, not the roster or `oats status`.
 - **Transcripts:** `agy` keeps them under the user's `~/.gemini`; OATS records no native start for
   an `agy` launch, and transcript capture finds none.
+- **Model ids** (section 4): a bare id `agy` doesn't list is passed, and `agy` runs its default.
 - **Yolo** is the mode for an unattended agent that takes messages: the default mode stops at every
-  permission dialog, which a message can answer while section 2 is not built, and auto mode
-  blocks the network `aw` needs. It does not skip the trust question (section 3).
+  permission dialog, where its messages wait for a person, and auto mode blocks the network `aw`
+  needs. It does not skip the trust question (section 3).
 - **Permission prompts and auto mode:** in `agy`'s default mode an unattended agent stops at every
-  permission dialog until a person answers (or a message answers it, above). Its auto mode runs
-  commands in its own sandbox instead (network blocked). Without `--yolo`, which mode a home runs
-  in is the person's `agy` setting, not OATS's.
+  permission dialog until a person answers. Its auto mode runs commands in its own sandbox instead
+  (network blocked). Without `--yolo`, which mode a home runs in is the person's `agy` setting, not
+  OATS's.

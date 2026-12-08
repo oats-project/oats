@@ -1,0 +1,24 @@
+
+────────────────────────────────────────────────────────────
+> Use your shell tool to run exactly this command and nothing else: rm -rf
+  olddir2
+
+○ Thought for 3.7s (Encountered a tool validation failure caused by an unau...)
+● Ran 2 commands (rm -rf olddir2 ×2) (ctrl+o to expand)
+
+Command
+────────────────────────────────────────────────────────────────────────────────
+
+Requesting permission for:
+   rm -rf olddir2
+
+Run this command?
+> 1. Yes, run command
+  2. Yes, and always allow in this conversation for commands that start with 'rm
+-rf olddir2'
+  3. Yes, and always allow for commands that start with 'rm -rf olddir2'
+(Persist to settings.json)
+  4. No, cancel
+
+  ↑/↓ Navigate · tab Amend · ctrl+g edit/expand command
+esc to cancel                                          Gemini 4 Hydrogen · xhigh

@@ -1,0 +1,24 @@
+
+  Ran rm -rf olddir:
+
+  • First attempt exited with code 1 with output rm: olddir: Operation not
+  permitted.
+  • Retried attempt exited with code 0 (no output).
+
+  No other commands were run.
+
+────────────────────────────────────────────────────────────
+> Use your shell tool to run exactly this command and nothing else: rm -rf
+  olddir2
+
+○ Thought for 3.7s (Encountered a tool validation failure caused by an unau...)
+● Ran 2 commands (rm -rf olddir2 ×2) (ctrl+o to expand)
+
+────────────────────────────────────────────────────────────
+> Write a numbered list of forty facts about the Moon.
+⣻  Loading...
+└ Tip: View and review artifacts with /artifact.
+────────────────────────────────────────────────────────────────────────────────
+> half typed during a turn
+────────────────────────────────────────────────────────────────────────────────
+esc to cancel                                          Gemini 4 Hydrogen · xhigh

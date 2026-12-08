@@ -166,5 +166,29 @@
     "capture": "unedited but for the directory, whose host-specific prefix up to the directory name is replaced by /Users/person/OATS/agents/oats-developer/instances/ (the capture was made under HOME, which agy did not shorten)",
     "bytes": 441,
     "sha256": "38ea034b3cc8ff3ff92e7b4b6f25eabff5c24f9f4dea97fd8b108a3dc5ee310c"
+  },
+  "agy-1.5.26-darwin-arm64-permission-80x24.txt": {
+    "agyVersion": "1.5.26",
+    "platform": "darwin-arm64",
+    "capturedAt": "2026-12-08T17:03:18Z",
+    "width": 80,
+    "height": 24,
+    "shows": "the permission dialog for a shell command (default mode, no mode field): Requesting permission for: / Run this command? with 1. Yes, run command preselected, before any key",
+    "source": "tmux capture-pane -p in a private tmux socket, agy 1.5.26 on model gemini-4-hydrogen-xhigh, signed in, run in an empty throwaway directory under /private/tmp/oats-agy-fixture (Part B build); capturedAt is the capture file modification time",
+    "capture": "unedited",
+    "bytes": 1101,
+    "sha256": "daf319239ef97a55b01e9e1c9e61914686a257f68451f12213088323f43e9b89"
+  },
+  "agy-1.5.26-darwin-arm64-draft-working-80x24.txt": {
+    "agyVersion": "1.5.26",
+    "platform": "darwin-arm64",
+    "capturedAt": "2026-12-08T17:03:34Z",
+    "width": 80,
+    "height": 24,
+    "shows": "a draft typed into the input line while a turn runs: the footer still says esc to cancel",
+    "source": "tmux capture-pane -p in a private tmux socket, agy 1.5.26 on model gemini-4-hydrogen-xhigh, signed in, run in an empty throwaway directory under /private/tmp/oats-agy-fixture (Part B build); capturedAt is the capture file modification time",
+    "capture": "unedited",
+    "bytes": 1502,
+    "sha256": "140b0d0cd9b72b86fbfc3a8f4b60ee11b6d971fe2517774f304d0423ca670d19"
   }
 }
