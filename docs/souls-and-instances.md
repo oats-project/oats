@@ -329,13 +329,18 @@ agy [--model <id>] [--dangerously-skip-permissions] -i 'Read TASK.md in this dir
 - **Model:** `agy`'s own ids (`agy models`, for example
   `gemini-4-hydrogen-xhigh`), passed bare. A preference with no such id (an
   `openai/…` one) passes no `--model`, and `agy` uses the account's default.
-  An explicit `--model` with none is refused (`E_MODEL_UNKNOWN`).
+  An explicit `--model` with none is refused (`E_MODEL_UNKNOWN`). A bare id
+  is passed as it is, whether `agy` lists it or not: the kernel doesn't ask
+  `agy models`, which asks Google's service for the account's list. Given an
+  id it doesn't list (a Claude id such as `claude-opus-5-5`), `agy` 1.5.26
+  starts on the account's default model and says so only in its banner and
+  status row, so name `agy`'s own id.
 - **Yolo** (`--yolo`, only on that explicit opt-in) is
   `--dangerously-skip-permissions`. It does not skip the trust question below
   (`agy` 1.5.26): the question is asked and answered the same way. Yolo is
   the mode for an unattended agent that takes messages: in `agy`'s default
-  mode it stops at every permission dialog, and a message typed in while one
-  is open can approve it (below); its auto mode blocks the network, so `aw`
+  mode it stops at every permission dialog, and its messages wait until a
+  person answers it (below); its auto mode blocks the network, so `aw`
   can't send or receive.
 - **The task** is `-i`, the file named, never its text.
 - **Its trust question.** `agy` asks `Do you trust the contents of this
@@ -358,6 +363,28 @@ agy [--model <id>] [--dangerously-skip-permissions] -i 'Read TASK.md in this dir
   `agy`'s turns.
 - **Running** is read as for every harness: `agy` is a non-shell process in
   the pane.
+- **What holds a keystroke** (0.70.10, feature
+  `session-input-screen-refusal`). `agy` raises no claim for its dialogs, so
+  an input to an `agy` tmux home reads `agy`'s visible screen first, under
+  the input's lock, before any key. It types only on `agy`'s idle screen
+  (an empty input line above `? for shortcuts`) or its working screen (`esc
+  to cancel`, an empty input line). A dialog (the permission dialog, the
+  trust question, any `↑/↓ Navigate` list), a draft in the input line, or a
+  screen the kernel doesn't recognise is refused `E_SESSION_PROMPT_OPEN`,
+  with nothing typed and `details.screen` naming it (`dialog`, `draft`,
+  `unrecognized`). That covers every caller of `oats session input`: a
+  person's, a client's, and the host wake broker's mail and chat. A
+  scheduled wake is held on it as on a claim (`held.screen`,
+  [a held wake](schedules.md#a-held-wake)), and `oats session inspect`
+  answers the screen as `state`: `idle`, `working` or `blocked` (a dialog
+  or a draft), `unknown` for anything else, with `wakeHold: "on-screen"`
+  ([Inspect, input and attach](execution-targets.md#inspect-input-and-attach)).
+  The broker defers mail while the state is `working` or `blocked`; a chat
+  typed mid-turn is queued by `agy` and run as the next prompt. When an
+  input finds a screen the kernel doesn't recognise, readiness warns
+  `antigravity-screen-unrecognized` with the version the home's `agy`
+  answers: a new `agy` that draws its screens otherwise holds every input,
+  and says so, until its screens are recorded.
 
 **What every Antigravity home shares.** `agy` has no switch for another
 configuration directory, so every Antigravity home shares the launching
@@ -381,33 +408,27 @@ exists.
 
 **Not covered:**
 
-- **Typing into the pane: nothing holds a message or a wake back from an
-  open dialog or a person's draft.** `oats session input` does not read
-  `agy`'s screen before it types, and an `agy` tmux home's `oats session
-  inspect` state is `unknown` and no hook writes a `permission` or
-  `question` claim for it (nothing reports its dialogs), so the host wake broker
-  types mail and chat, and a scheduled wake is typed, whenever the session
-  runs, mid-turn included (`agy` queues a line typed mid-turn and runs it as
-  the next prompt). Two consequences:
-  - a message or a wake that arrives while `agy` shows a dialog can answer
-    it: the paste and its Enter land on the dialog, and the Enter confirms
-    the selected option, preselected Yes ("1. Yes, run command") unless the
-    pasted text moved the selection, so a permission can be granted that
-    nobody read. With `--yolo` there are no permission dialogs;
-  - a message or a wake that arrives while a person is typing in the pane
-    lands in the draft: it is appended to the typed text and the Enter submits both as
-    one prompt.
-
-  A claim set by hand (`oats instance waiting set --reason permission|question
-  --home <home>`) holds as on any tmux home: `permission` refuses every
-  input, the broker's included, and `question` holds a scheduled wake; nothing
-  sets or clears one from the screen.
-
-  Holding delivery on these screens is planned for a later release. Any
-  other tool that types into the pane is never covered.
-- **Screen reading is versioned evidence:** the trust question and the
-  session screens are recorded from `agy` 1.5.26. A new `agy` that repaints
-  them ends its start `blocked`, with no key, until the entries are updated.
+- **The moment between the read and the key.** The screen is read right
+  before the paste, and that narrows the window without closing it: a
+  dialog `agy` opens in between, or a key a person types in between, is
+  still met by the input (its Enter confirms a dialog's preselected Yes,
+  "1. Yes, run command"). Nothing covers another tool that types into the
+  pane. With `--yolo` there are no permission dialogs.
+- **A kernel before 0.70.10** reads no screen: an `agy` home's inspect
+  state is `unknown`, so the broker types mail and chat, and a scheduled
+  wake is typed, whenever the session runs, onto a dialog or a person's
+  draft too.
+- **Claims.** No hook writes a `permission` or `question` claim for an
+  `agy` home. A claim set by hand (`oats instance waiting set --producer
+  <id> --reason permission|question --home <home>`) holds as on any tmux
+  home, until `oats instance waiting clear --producer <id> --home <home>`
+  or the session's next start: `permission` refuses every input, the
+  broker's included, and `question` holds a scheduled wake.
+- **Screen reading is versioned evidence:** the trust question, the
+  permission dialog and the session screens are recorded from `agy` 1.5.26.
+  A new `agy` that draws them otherwise ends its start `blocked`, with no
+  key, and has every input refused (readiness
+  `antigravity-screen-unrecognized`), until they are recorded again.
 - **Shared user state** (above): the sign-in, the settings and trust list,
   the user's personal skills seen by every agent, and the conversation
   history, shared across homes and with the person's own `agy` use.
@@ -416,8 +437,8 @@ exists.
 - **Transcripts** are `agy`'s own, under the user's `~/.gemini`: an `agy`
   launch records no native start, and transcript capture finds none of them.
 - **Permission prompts and auto mode:** in `agy`'s default mode an unattended
-  agent stops at every permission dialog until a person answers (or a message
-  answers it, above). Its auto mode runs commands in its own sandbox instead
+  agent stops at every permission dialog until a person answers, and its
+  messages wait meanwhile (above). Its auto mode runs commands in its own sandbox instead
   (network blocked). Without `--yolo`, which mode a home runs in is the
   person's `agy` setting, not OATS's.
 

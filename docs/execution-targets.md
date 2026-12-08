@@ -1828,7 +1828,14 @@ oats session attach --home /abs/home --detach-key 'C-\'
 
 - **inspect** reports `backend`, `present` and `state`: `unknown` for a live
   harness, `shell` for a fallback shell,
-  `stopped` for an absent or dead terminal, or `not-launched`. An unavailable
+  `stopped` for an absent or dead terminal, or `not-launched`. A live `agy`
+  home (harness `antigravity`, 0.70.10) answers what `agy`'s screen shows
+  instead: `idle`, `working` or `blocked` (a dialog or a draft in its input
+  line), the words a [session provider](#session-providers)'s home answers,
+  and `unknown` for a screen the kernel doesn't recognise or can't read
+  ([the Antigravity CLI](souls-and-instances.md#the-antigravity-cli-antigravity)).
+  A client takes those three for a tmux home as it does for a provider home.
+  `oats status` and its `runtimeState` never read the screen. An unavailable
   backend is an error (`E_SESSION_UNAVAILABLE`), never a stopped result.
   When the window is there, it also reports `paneId`, the tmux id (`%N`) of
   the agent's pane ([which pane is the agent's](#which-pane-is-the-agents)),
@@ -1890,7 +1897,10 @@ oats session attach --home /abs/home --detach-key 'C-\'
   holds on); otherwise `not-exposed` when any answered `none` (a capability
   vouches that this harness has no dialog an Enter can answer); otherwise
   `unknown`, which covers no record and an unreadable one, and which a waiter
-  treats as not covered. Its scope is the kernel's wake delivery only: the aweb
+  treats as not covered. An `agy` home on tmux answers `on-screen` (0.70.10):
+  its wake holds on what `agy`'s screen shows, read by the wake's own input
+  ([A held wake](schedules.md#a-held-wake)); a client that doesn't know the
+  value reads it as `unknown`. Its scope is the kernel's wake delivery only: the aweb
   host wake broker types on its own path, joined teams included, so `on-claims`
   doesn't cover mail. The value is `on-claims`, not "protected", because a
   dialog can still take the Enter ([What a hold leaves
@@ -1934,7 +1944,18 @@ oats session attach --home /abs/home --detach-key 'C-\'
   Answer it in the agent's terminal or a client's prompt card. A claim
   that outlived its dialog (a refused one leaves it) refuses like a live
   one until the session's next prompt or `oats instance waiting clear`;
-  the refusal says how. Input takes
+  the refusal says how.
+
+  An input to an `agy` home (harness `antigravity`) on tmux types only on
+  `agy`'s idle or working screen (feature `session-input-screen-refusal`,
+  0.70.10): `agy` raises no claim for its dialogs, so the input reads the
+  pane's visible screen under its lock, after the claims and before any
+  key. A dialog, a draft in the input line or a screen the kernel doesn't
+  recognise is refused `E_SESSION_PROMPT_OPEN`, nothing typed, with
+  `details.screen` `dialog`, `draft` or `unrecognized`
+  ([the Antigravity CLI](souls-and-instances.md#the-antigravity-cli-antigravity)).
+
+  Input takes
   no other hold: it types whatever other claim is set, and its Enter can
   answer any other open dialog (a question, a startup dialog with no claim,
   a permission prompt that opens right at the paste), so don't run it from a

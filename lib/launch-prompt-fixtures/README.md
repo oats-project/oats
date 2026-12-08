@@ -163,6 +163,18 @@ Neither is read while the screen shows a dialog marker
 permission dialog's `Requesting permission for:` and `Run this command?`).
 After the Enter a dialog marker blocks at once.
 
+## agy's screen at delivery
+
+`antigravityScreenReading` (`lib/antigravity-screen.mjs`) reads the same
+captures for `oats session input`, a scheduled wake and `oats session inspect`
+on an `agy` home (0.70.10, feature `session-input-screen-refusal`): `dialog`
+when any dialog marker shows; `draft` when the input line holds anything but
+its mode's hint, above `? for shortcuts`, `esc to cancel` or the status row
+alone (as `agy` draws it under a draft); `idle` and `working` with an empty
+input line, as above; anything else is unrecognised. Only `idle` and `working`
+are typed onto. Unlike the session screen at launch, `idle` here needs the
+input line empty: a draft above `? for shortcuts` is a draft.
+
 ## Entries and captures
 
 Each entry has `id`, `kind: "workspace-trust"`, `text` (normalized, with
@@ -174,7 +186,8 @@ One entry today, `antigravity-workspace-trust-1`, from `agy` 1.5.26 on
 darwin-arm64. The captures are in `test/fixtures/launch-prompts/agy-*.txt`,
 hashed in `agy-provenance.json`: the question with no status row, a partial
 one, a full one and a wrapped path, at 80x24 and 120x40; the sign-in frame
-every start paints first; idle and working sessions; a draft; and the question
+every start paints first; idle and working sessions; a draft, and one typed
+during a turn; the permission dialog for a shell command; and the question
 of a start through a symlink and of one under `$HOME`. They were taken with
 `tmux capture-pane -p` in a private tmux socket, in empty throwaway
 directories under `/private/tmp/oats-agy-fixture` (one under `$HOME`), with no

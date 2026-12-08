@@ -1136,6 +1136,14 @@ holds the wake, and no key is sent, while the home has:
 An `attention` claim alone holds nothing, and a session boundary (a start, a
 restart or a stop) voids the claims before it.
 
+An `agy` home (harness `antigravity`, feature `session-input-screen-refusal`,
+0.70.10) raises no claim for its dialogs: its wake is held by what `agy`'s
+screen shows, read by the wake's own input under its lock before any key. A
+dialog, a draft in `agy`'s input line, or a screen the kernel doesn't
+recognise holds the wake the same way, with `held.screen` (`dialog`, `draft`
+or `unrecognized`) in place of a claim ([Input](desktop-cli-api.md#input)).
+Its `session inspect` answers `wakeHold: "on-screen"`.
+
 A held wake stays pending and tries again at every tick until nothing holds it,
 then delivers once. It takes no slot. It has no timeout and no expiry: the kernel
 never sends a key, and never drops the message, because a hold ran long.
@@ -1151,7 +1159,8 @@ never sends a key, and never drops the message, because a hold ran long.
 Read it as "held since `since` (`claimReason`)". `since` is the first skip's time
 and stays while the wake is held; `claimReason` and `producer` follow the claim
 that holds it now. When the read can't be trusted, both are `null` and
-`unreadable` says why. The start of a hold also writes one `wake-held` event to
+`unreadable` says why. When an `agy` home's screen holds it, both are `null`
+and `screen` says what it shows, following the screen the same way. The start of a hold also writes one `wake-held` event to
 the home ([the event kinds](desktop-cli-api.md#events)), never one per
 tick, so a waiter can tell held from lost. A delivered or started run after a
 hold carries neither `held` nor that `reason`. A run that isn't a hold (the
