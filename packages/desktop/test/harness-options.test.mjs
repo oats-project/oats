@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { addedHarnesses, syncAddedHarnesses } from '../renderer/harness-options.mjs';
+import { addedHarnesses, syncAddedHarnesses, harnessTakenHere } from '../renderer/harness-options.mjs';
 import { harnessList } from '../../client/harness-names.mjs';
 
 const probe = harnesses => ({ features: ['harness'], harnesses });
@@ -30,4 +30,12 @@ test('a reused select follows the kernel it now talks to: the fixed options stay
   assert.deepEqual(values(), [...fixed, ['antigravity', 'antigravity']], 'never twice');
   syncAddedHarnesses(select, { harnesses: ['pi', 'claude', 'codex'] });
   assert.deepEqual(values(), fixed, 'gone when the kernel no longer lists it');
+});
+
+test('this kernel may be asked with a fixed harness always, and with an added one only where it lists it', () => {
+  for (const harness of ['pi', 'claude', 'codex']) assert.equal(harnessTakenHere(null, harness), true, harness);
+  assert.equal(harnessTakenHere({ harnesses: ['pi', 'claude', 'codex'] }, 'antigravity'), false);
+  assert.equal(harnessTakenHere(null, 'antigravity'), false);
+  assert.equal(harnessTakenHere({ harnesses: ['pi', 'claude', 'codex', 'antigravity'] }, 'antigravity'), true);
+  for (const harness of ['opencode', '', null, undefined]) assert.equal(harnessTakenHere({ harnesses: ['opencode'] }, harness), false, String(harness));
 });
