@@ -175,6 +175,12 @@ input line, as above; anything else is unrecognised. Only `idle` and `working`
 are typed onto. Unlike the session screen at launch, `idle` here needs the
 input line empty: a draft above `? for shortcuts` is a draft.
 
+`antigravityPastedReading` is the second look, just before an input's Enter:
+`pasted` when the input box holds the input's text alone, whitespace aside,
+or `agy`'s placeholder for it (`[Pasted text #N +M lines]`, `[Pasted text #N
+K chars]`, seen live from `agy` 1.5.26 for 30 lines and 1500 characters),
+else the reading above.
+
 ## Entries and captures
 
 Each entry has `id`, `kind: "workspace-trust"`, `text` (normalized, with

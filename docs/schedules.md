@@ -1142,6 +1142,11 @@ screen shows, read by the wake's own input under its lock before any key. A
 dialog, a draft in `agy`'s input line, or a screen the kernel doesn't
 recognise holds the wake the same way, with `held.screen` (`dialog`, `draft`
 or `unrecognized`) in place of a claim ([Input](desktop-cli-api.md#input)).
+When the second read, just before the Enter, refuses, the wake's text was
+pasted and is left in `agy`'s input line (`unsubmitted`); the wake stays
+held, on the draft it left, until a person sends or clears the line, and it
+is delivered again after that, so word it so that receiving it twice is
+harmless.
 Its `session inspect` answers `wakeHold: "on-screen"`.
 
 A held wake stays pending and tries again at every tick until nothing holds it,

@@ -372,7 +372,16 @@ agy [--model <id>] [--dangerously-skip-permissions] -i 'Read TASK.md in this dir
   trust question, any `↑/↓ Navigate` list), a draft in the input line, or a
   screen the kernel doesn't recognise is refused `E_SESSION_PROMPT_OPEN`,
   with nothing typed and `details.screen` naming it (`dialog`, `draft`,
-  `unrecognized`). That covers every caller of `oats session input`: a
+  `unrecognized`). The screen is read again just before the Enter: unless
+  `agy`'s input line then holds the input's text alone (or `agy`'s
+  placeholder for a long paste, `[Pasted text #N +M lines]` or `[Pasted
+  text #N K chars]`), or the screen is idle or working, no Enter is sent and
+  the input is refused `E_SESSION_PROMPT_OPEN` with `details.unsubmitted:
+  true`: the text was pasted and is left in the line, not submitted and not
+  cleared. Every input to that home is then refused (`draft`) until a
+  person answers the dialog and sends or clears the line; a caller that
+  sends its text again after the person sent the line delivers it twice.
+  That covers every caller of `oats session input`: a
   person's, a client's, and the host wake broker's mail and chat. A
   scheduled wake is held on it as on a claim (`held.screen`,
   [a held wake](schedules.md#a-held-wake)), and `oats session inspect`
@@ -408,12 +417,11 @@ exists.
 
 **Not covered:**
 
-- **The time between the read and the Enter.** The screen is read once,
-  right before the paste, and the input's Enter follows the paste once it
-  has settled, up to 2 s later. A dialog `agy` opens in that time (a turn
-  on the working screen can open one), or a key a person types, is still
-  met by the input: its Enter confirms a dialog's preselected Yes ("1. Yes,
-  run command"). Nothing covers another tool that types into the
+- **The moment between the second read and the Enter.** The screen is read
+  again just before the Enter, which narrows the window to milliseconds
+  without closing it: a dialog `agy` opens in that moment, or a key a person
+  types in it, is still met by the Enter, which confirms a dialog's
+  preselected Yes ("1. Yes, run command"). Nothing covers another tool that types into the
   pane. With `--yolo` there are no permission dialogs.
 - **A kernel before 0.70.10** reads no screen: an `agy` home's inspect
   state is `unknown`, so the broker types mail and chat, and a scheduled

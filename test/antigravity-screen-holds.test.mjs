@@ -75,8 +75,11 @@ if (command === 'list-panes') process.stdout.write('%12\\t0\\tagy\\t123\\n');
 else if (command === 'capture-pane') {
   // The visible screen, exactly: no history (-S) and no joined lines (-J).
   if (args.slice(3).join(' ') !== 'capture-pane -p -t %12') process.exit(91);
+  // SCREEN_AFTER: what the pane shows once this input's paste has landed (the look before its Enter).
+  const last = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\\n').pop() : '';
+  const after = process.env.SCREEN_AFTER && last && JSON.parse(last).paste !== undefined;
   put({ read: true });
-  process.stdout.write(fs.readFileSync(process.env.SCREEN, 'utf8'));
+  process.stdout.write(fs.readFileSync(after ? process.env.SCREEN_AFTER : process.env.SCREEN, 'utf8'));
 }
 else if (command === 'load-buffer') fs.writeFileSync(buffers + '/' + args[5], fs.readFileSync(0, 'utf8'));
 else if (command === 'paste-buffer') put({ paste: fs.readFileSync(buffers + '/' + args[args.indexOf('-b') + 1], 'utf8') });
@@ -91,8 +94,8 @@ else if (args.includes('capture-pane')) process.stdout.write('80x24\\n' + (fs.ex
     seen: () => events().map((e) => (e.read ? "read" : e.enter ? "enter" : "paste")),
     pasted: () => events().filter((e) => e.paste).map((e) => e.paste),
     /** One input while the pane shows `screenFile` → `{ status, envelope }`. */
-    run(text, screenFile) {
-      const r = spawnSync(process.execPath, [cli, "session", "input", "--home", home, "--json"], { cwd: base, env: { PATH: bin, HOME: base, OATS_HOME_DIR: oatsHome, SCREEN: screenFile }, input: text, encoding: "utf8", timeout: 30000, killSignal: "SIGKILL" });
+    run(text, screenFile, afterFile) {
+      const r = spawnSync(process.execPath, [cli, "session", "input", "--home", home, "--json"], { cwd: base, env: { PATH: bin, HOME: base, OATS_HOME_DIR: oatsHome, SCREEN: screenFile, ...(afterFile ? { SCREEN_AFTER: afterFile } : {}) }, input: text, encoding: "utf8", timeout: 30000, killSignal: "SIGKILL" });
       return { status: r.status, envelope: r.stdout.trim() ? JSON.parse(r.stdout) : null, stderr: r.stderr };
     },
     /** The last screen read recorded for readiness (lib/session-input-lock.mjs lastScreenRead). */
@@ -145,7 +148,7 @@ test("B3: the idle screen and the working screen are typed: paste and Enter", (t
     assert.equal(r.envelope.result.submitted, true, name);
     assert.equal(fx.lastRead().reading, name.startsWith("idle") ? "idle" : "working", name);
   }
-  assert.deepEqual(fx.seen(), screens.flatMap(() => ["read", "paste", "enter"]), "the screen is read before the first key of each");
+  assert.deepEqual(fx.seen(), screens.flatMap(() => ["read", "paste", "read", "enter"]), "the screen is read before the first key of each, and again before its Enter");
   assert.deepEqual(fx.pasted(), screens.map((name) => `hello ${name}`));
 });
 
@@ -160,7 +163,56 @@ test("text an input left unsubmitted gets no Enter on a dialog either: the scree
   assert.deepEqual(fx.seen(), ["read"], "no Enter for the leftover");
   // Once agy is idle, the leftover goes first with its own Enter, as on any tmux home.
   assert.equal(fx.run("hello", capture("idle-cleared-80x24")).status, 0);
-  assert.deepEqual(fx.seen(), ["read", "read", "enter", "paste", "enter"]);
+  assert.deepEqual(fx.seen(), ["read", "read", "enter", "paste", "read", "enter"]);
+});
+
+// agy's input box holding `line` (one row, or several), on the idle screen agy draws under a draft.
+const holding = (fx, label, line) => {
+  const file = join(fx.base, `${label}.txt`);
+  writeFileSync(file, screen("draft-80x24").replace(/^> half typed draft$/m, line));
+  return file;
+};
+
+test("a dialog that opens between the paste and the Enter gets no Enter: refused E_SESSION_PROMPT_OPEN with details.unsubmitted, the text left pasted; the next input finds it and refuses", (t) => {
+  const fx = inputFixture(t);
+  const r = fx.run("hello", capture("idle-cleared-80x24"), capture("permission-80x24"));
+  assert.equal(r.status, 1, JSON.stringify(r.envelope));
+  assert.equal(r.envelope.error.code, "E_SESSION_PROMPT_OPEN");
+  assert.deepEqual(r.envelope.error.details, { screen: "dialog", unsubmitted: true });
+  assert.match(r.envelope.error.message, /^seat: agy showed a dialog just before the Enter, so the input's text was pasted into agy's input line and NOT submitted: no Enter was sent/);
+  assert.deepEqual(fx.seen(), ["read", "paste", "read"], "pasted, looked again, and no Enter: nothing clears the line either");
+  // The person sees the dialog; behind it the text waits in the line. The next input finds it.
+  const next = fx.run("again", holding(fx, "left", "> hello"));
+  assert.deepEqual([next.envelope.error.code, next.envelope.error.details], ["E_SESSION_PROMPT_OPEN", { screen: "draft" }]);
+  assert.deepEqual(fx.seen(), ["read", "paste", "read", "read"], "no key, the leftover's Enter included");
+});
+
+test("just before the Enter, the input box holding the text alone or agy's placeholder for it takes the Enter; anything joined to it, or a screen it doesn't recognise, keeps the Enter", (t) => {
+  const fx = inputFixture(t);
+  const idle = capture("idle-cleared-80x24");
+  const many = Array.from({ length: 30 }, (_, i) => `row ${i}`).join("\n"), wide = "x".repeat(1500);
+  for (const [label, text, line] of [
+    ["one line", "hello there", "> hello there"],
+    ["wrapped and multi-line", "line one\nline two", "> line one\n  line two"],
+    ["agy's line placeholder", many, "> [Pasted text #1 +30 lines]"],
+    ["agy's length placeholder", wide, "> [Pasted text #3 1500 chars]"],
+  ]) {
+    const r = fx.run(text, idle, holding(fx, label.replace(/\W+/g, "-"), line));
+    assert.equal(r.status, 0, `${label}: ${JSON.stringify(r.envelope)}`);
+  }
+  assert.deepEqual(fx.seen().filter((e) => e === "enter").length, 4);
+  for (const [label, text, after, word] of [
+    ["a person's keys joined to it", "hello", "> hello and more", "draft"],
+    ["a placeholder of another size", many, "> [Pasted text #1 +29 lines]", "draft"],
+    ["a screen it doesn't recognise", "hello", null, "unrecognized"],
+  ]) {
+    // A home of its own each: the text it leaves pasted is the next input's to find.
+    const fy = inputFixture(t);
+    const file = after ? holding(fy, `no-${label.replace(/\W+/g, "-")}`, after) : capture("signing-in-80x24");
+    const r = fy.run(text, idle, file);
+    assert.deepEqual([r.status, r.envelope.error.code, r.envelope.error.details], [1, "E_SESSION_PROMPT_OPEN", { screen: word, unsubmitted: true }], label);
+    assert.deepEqual(fy.seen(), ["read", "paste", "read"], `${label}: no Enter`);
+  }
 });
 
 test("a home of another harness is typed to as before: its screen is never read", (t) => {

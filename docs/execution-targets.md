@@ -1953,7 +1953,12 @@ oats session attach --home /abs/home --detach-key 'C-\'
   pane's visible screen under its lock, after the claims and before any
   key. A dialog, a draft in the input line or a screen the kernel doesn't
   recognise is refused `E_SESSION_PROMPT_OPEN`, nothing typed, with
-  `details.screen` `dialog`, `draft` or `unrecognized`
+  `details.screen` `dialog`, `draft` or `unrecognized`. It reads the screen
+  again just before the Enter: unless the input line then holds the input's
+  text alone (or `agy`'s placeholder for it), or the screen is idle or
+  working, no Enter is sent and the refusal adds `details.unsubmitted: true`:
+  the text was pasted and is left in the line, and inputs to that home are
+  refused until a person answers the dialog and sends or clears the line
   ([the Antigravity CLI](souls-and-instances.md#the-antigravity-cli-antigravity)).
 
   Input takes

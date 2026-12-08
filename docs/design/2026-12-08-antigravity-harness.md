@@ -115,7 +115,15 @@ any tmux home, until it is cleared or the session starts again. The proposal bel
   unrecognised. The permission dialog and a draft typed mid-turn were recorded for this build.
 - **The input** reads it under its lock, after the claims and before any key, the Enter for a paste
   an earlier input left unsubmitted included. Its refusal carries `details.screen`: `dialog`,
-  `draft` or `unrecognized`.
+  `draft` or `unrecognized`. It reads it again once the paste has settled, just before the Enter
+  (`antigravityPastedReading`; the expert's decision after review round 1): the input box holding
+  the input's text alone, all whitespace aside, or `agy`'s placeholder for it, or an idle or working
+  screen, takes the Enter. `agy` 1.5.26 shows a paste of 30 lines as `[Pasted text #N +30 lines]`
+  and one of 1500 characters as `[Pasted text #N 1500 chars]`; 10 lines and 500 characters show as
+  text (seen live). Anything else sends no Enter and refuses `E_SESSION_PROMPT_OPEN` with
+  `details.unsubmitted: true`: the text is left in the line, never cleared, so the next input finds a
+  draft and refuses, and delivery waits until a person answers the dialog and sends or clears the
+  line.
 - **A scheduled wake** is held by that refusal: the run is `skipped`, `waiting-on-you`, pending,
   with `held: {since, claimReason: null, producer: null, screen}` and one `wake-held` event, as a
   claim's hold is recorded. There is no read ahead of the input's own.
@@ -226,12 +234,13 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
 - **A kernel before 0.70.10** reads no screen: on 0.70.9 a message or a scheduled wake can answer
   an open `agy` dialog (preselected Yes) or be submitted with a person's draft (section 2, "In
   0.70.9"). A repainted trust question or session screen ends the start `blocked` there as here.
-- **The read-to-Enter window.** The screen is read once, under the input's lock, immediately
-  before the paste; the Enter follows the paste once it has settled, 200 ms to 2 s later. A dialog
-  `agy` opens in that time (a turn on the `working` screen can open one), or a key a person
-  presses, is met by the input: its Enter confirms the dialog's preselected Yes. A second read
-  just before the Enter would narrow it to milliseconds; it is not built (the spec reads once,
-  before the paste).
+- **The read-to-Enter window.** The screen is read again just before the Enter, so the window is
+  the milliseconds between that read and the Enter: a dialog `agy` opens in them, or a key a person
+  presses, is still met by the Enter (a dialog's preselected Yes). It is not zero.
+- **A pasted text left in the line.** An input refused after its paste (`details.unsubmitted`)
+  leaves its text in `agy`'s input line. If a person then sends the line, and the caller sends the
+  text again, it arrives twice; a scheduled wake is retried by rule, so word wake messages so that
+  receiving one twice is harmless.
 - **Typing by other routes.** Any tool that types into the pane without `oats session input` is not
   covered.
 - **Screen reading is versioned evidence.** It holds for the screens recorded from `agy` 1.5.26. A
