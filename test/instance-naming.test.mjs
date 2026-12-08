@@ -481,6 +481,12 @@ test("oats instance suggest-name (#1490 §2): the preview's name for a soul that
   assert.equal(existsSync(fake.record), false, "no call without a task");
   numbered(["--task", "x", "--launch-config", "fakecodex"], {}, "unsupported-harness");
   numbered(["--task", "x", "--harness", "codex", "--launch-config", "none"], {}, "unsupported-harness");
+  // antigravity (agy) has no naming call: numbered, as codex is, and an agy on PATH is never run.
+  writeFileSync(join(trap, "agy"), `#!/bin/sh\necho ran > ${JSON.stringify(join(fake.dir, "agy-ran"))}\n`);
+  chmodSync(join(trap, "agy"), 0o755);
+  const agy = numbered(["--task", "x", "--harness", "antigravity", "--launch-config", "none"], { PATH: trapped.PATH }, "unsupported-harness");
+  assert.equal(agy.message, "antigravity has no naming call that is proven to start nothing (suggested names work on claude and pi)");
+  assert.equal(existsSync(join(fake.dir, "agy-ran")), false, "agy was not run");
   assert.equal(numbered(["--task", "x"], { FAKE_EXIT: "1" }, "harness-failed").message, "claude exited with 1");
   numbered(["--task", "x"], { FAKE_SLEEP_MS: "5000", OATS_TEST_NAMING_TIMEOUT_MS: "300" }, "timeout");
   numbered(["--task", "x"], { FAKE_REPLY: "dev\n" }, "invalid-reply");
