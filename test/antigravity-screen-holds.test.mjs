@@ -196,19 +196,24 @@ test("just before the Enter, the input box holding the text alone or agy's place
     ["wrapped and multi-line", "line one\nline two", "> line one\n  line two"],
     ["agy's line placeholder", many, "> [Pasted text #1 +30 lines]"],
     ["agy's length placeholder", wide, "> [Pasted text #3 1500 chars]"],
+    ["a text that quotes a dialog's words", "please answer: Run this command?", "> please answer: Run this command?"],
   ]) {
     const r = fx.run(text, idle, holding(fx, label.replace(/\W+/g, "-"), line));
     assert.equal(r.status, 0, `${label}: ${JSON.stringify(r.envelope)}`);
   }
-  assert.deepEqual(fx.seen().filter((e) => e === "enter").length, 4);
+  assert.deepEqual(fx.seen().filter((e) => e === "enter").length, 5);
+  const dialogBeside = join(fx.base, "dialog-beside.txt");
+  writeFileSync(dialogBeside, screen("draft-80x24").replace(/^> half typed draft$/m, "> hello").replace('A "supermoon" occurs', "Run this command?"));
+  assert.ok(readFileSync(dialogBeside, "utf8").includes("Run this command?"));
   for (const [label, text, after, word] of [
     ["a person's keys joined to it", "hello", "> hello and more", "draft"],
     ["a placeholder of another size", many, "> [Pasted text #1 +29 lines]", "draft"],
     ["a screen it doesn't recognise", "hello", null, "unrecognized"],
+    ["a dialog's words outside the input box", "hello", dialogBeside, "dialog"],
   ]) {
     // A home of its own each: the text it leaves pasted is the next input's to find.
     const fy = inputFixture(t);
-    const file = after ? holding(fy, `no-${label.replace(/\W+/g, "-")}`, after) : capture("signing-in-80x24");
+    const file = after === dialogBeside ? after : after ? holding(fy, `no-${label.replace(/\W+/g, "-")}`, after) : capture("signing-in-80x24");
     const r = fy.run(text, idle, file);
     assert.deepEqual([r.status, r.envelope.error.code, r.envelope.error.details], [1, "E_SESSION_PROMPT_OPEN", { screen: word, unsubmitted: true }], label);
     assert.deepEqual(fy.seen(), ["read", "paste", "read"], `${label}: no Enter`);

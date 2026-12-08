@@ -199,7 +199,7 @@ see the [official catalog](official-catalog.md) for current pins.
 | `launch-model-and-check-warnings` | a session provider's `check` is handed the model of the launch that is planned, `launch.model`, present only when the launch names one; and what a `ready` check warned of is relayed, one string per warning, in the `warnings` of `oats spawn --preview`, `oats launch-config preview --home`, and the answers of `oats spawn`, `oats session start` and `oats session restart` ([Relayed check warnings](#relayed-check-warnings)). The lines are text for a person: show them, never parse them. A kernel without the feature hands no model and drops those warnings; nothing else differs, so a client needs no gate, and a provider gates on it what it can judge only from the model | |
 | `status-activity` | the turn fact: `activity` (`"working"`, `"idle"` or `null`) on `oats status --json` instance rows and `oats server roster --json` rows, present only on a row whose session is there ([`activity`](#row-activity)). A tmux row reads it from the turn boundaries its harness's hooks write (oats.core for Claude Code, `@awebai/oats-pi` for pi; a Codex row reads `null`); a provider row carries its provider's answer, the optional `activity` key of `inspect` and `inspectMany` ([capabilities.md](capabilities.md#inspect-and-inspectmany)). Display only: no act reads it. A row from a kernel or a host without the feature never carries the key, so its absence says nothing there. |
 | `session-input-screen-refusal` | `oats session input` to an `agy` home (harness `antigravity`) on tmux types only on `agy`'s idle or working screen, read before any key; a dialog, a draft or an unrecognised screen is refused `E_SESSION_PROMPT_OPEN` with `details.screen` `dialog`, `draft` or `unrecognized`, nothing typed; read again just before the Enter, anything but the paste alone (or `agy`'s placeholder for it) sends no Enter and adds `details.unsubmitted: true`: the text was pasted and left in the line ([Input](#input)). A scheduled wake is held on it (`held.screen`, [A held wake](schedules.md#a-held-wake)); `session inspect` answers such a home's `state` as `idle`, `working`, `blocked` or `unknown`, with `wakeHold: "on-screen"` ([Inspect, input and attach](execution-targets.md#inspect-input-and-attach)); readiness warns `antigravity-screen-unrecognized` (`required: false`, `producer: "antigravity screen"`, `agyVersion`) after an input found a screen it doesn't recognise. On a kernel without the feature such an input is typed onto whatever `agy` shows, and inspect answers `unknown` | |
-| `session-input-permission-refusal` | `oats session input` to a tmux home whose session holds a `permission` claim is refused `E_SESSION_PROMPT_OPEN`, with nothing typed, as a session provider refuses it ([Input](#input)). On a kernel without the feature that input is typed and its Enter answers the prompt, so read the code as "a prompt is open, nothing was sent" for a tmux home only where the feature is listed | |
+| `session-input-permission-refusal` | `oats session input` to a tmux home whose session holds a `permission` claim is refused `E_SESSION_PROMPT_OPEN`, with nothing typed, as a session provider refuses it ([Input](#input)). On a kernel without the feature that input is typed and its Enter answers the prompt, so read the code as "a prompt is open, nothing was sent" for a tmux home only where the feature is listed, and never where `details.unsubmitted` is `true` (an `agy` home: the text was pasted, feature `session-input-screen-refusal`) | |
 | `wake-starts-provider-home` | a due `wake` starts a home on a session provider that OATS stopped, at its due minute, in a new session, as it starts a stopped tmux home; its message is delivered once the session runs ([schedules.md](schedules.md#kinds)). The run's record is a tmux start's (`action: "started"`, then `delivered`), with no new field. A kernel without the feature never starts such a home: the run stays `skipped`, `errorCode: "E_SESSION_NOT_RUNNING"`, until a person starts it. A client that tells a person what a wake to a provider home will do reads this feature | |
 | `launch-choices` | provider-declared launch choices: `--launch-choice <name>=<value>` (repeatable) on `oats spawn`, `oats session start` and `oats session restart`, for a name the home's session provider declares in its manifest (`sessionProviders.<name>.launchChoices`); refused `E_BAD_ARGS`, never dropped, for any other name, on a tmux home, and for a recorded choice the provider no longer declares ([Launch choices](#launch-choices-feature-launch-choices)). No answer gains a key: a recorded choice is in no row, receipt or inspect answer. A routed command with the flag needs the host's feature (`E_REMOTE_INCOMPATIBLE`, nothing sent). `launchOptions` in the probe is the kernel's own list and is unchanged | |
 | `trigger-failure-history` | a trigger's failed spawns as rows: `failures` (newest first, at most 50, `{attempt, at, key, event, subject, number, code, message, instance?, home?, resolved?}`) and `failuresTotal` on each row of `oats trigger status --json` ([`oats trigger`](#oats-trigger)). Every text is bounded and made safe to show as text; a row gains `resolved: {at, instance}` when a later attempt of its key spawns. Absent: neither key, and `lastError` holds only the last failure | |
@@ -5285,7 +5285,7 @@ oats instance events <instance> [--limit <n>] [--since <iso>] [--home <abs>] [--
   `recomposed` (from earlier kernels), `waiting` (0.40: a producer's claim,
   [Waiting on you](#waiting-on-you)), `wake-held` (feature `wake-hold`: a
   scheduled wake began to hold, one row per hold, `data: {schedule, since,
-  claimReason, producer, unreadable?, screen?}` as in [A held
+  claimReason, producer, unreadable?, screen?, unsubmitted?}` as in [A held
   wake](schedules.md#a-held-wake); it carries no `waitingOnYou` and is never a
   claim, and a retiring home's row goes to the workspace log only),
   `worktree-added` (0.49.0, feature
@@ -8325,7 +8325,8 @@ layer that delivers through it, such as the aweb host wake broker, whose
 mail and chat deliveries are refused the same way. What a caller does with
 the refusal (`E_SESSION_PROMPT_OPEN`, or the wait's
 `E_SESSION_INPUT_FAILED`) is its own: both say nothing was sent, so sending
-again later is safe; the kernel does not say what the aweb broker does with
+again later is safe, unless `details.unsubmitted` is `true` (an `agy` home,
+below: the text was pasted and left in its input line); the kernel does not say what the aweb broker does with
 one (see oats.aweb). A scheduled
 wake already holds while a claim stands and does not reach it; should a
 prompt open right then, its delivery stays pending, as for every refused
@@ -9097,7 +9098,8 @@ oats schedule update <id> --description=<text> [--dir <d>] --json
   - `held?` (feature `wake-hold`): on a wake held by a claim, `{since,
     claimReason, producer, unreadable?}`, or by an `agy` home's screen
     (feature `session-input-screen-refusal`), `{since, claimReason: null,
-    producer: null, screen}`, beside `reason: "waiting-on-you"`
+    producer: null, screen, unsubmitted?}` (`unsubmitted: true` on the run
+    whose text was pasted and left in `agy`'s input line), beside `reason: "waiting-on-you"`
     and `pending: true`. `pendingWake` then carries `heldSince`. A later run of
     the same record that isn't held keeps neither `held` nor that `reason`
     ([A held wake](schedules.md#a-held-wake)).

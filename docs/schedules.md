@@ -1143,7 +1143,8 @@ dialog, a draft in `agy`'s input line, or a screen the kernel doesn't
 recognise holds the wake the same way, with `held.screen` (`dialog`, `draft`
 or `unrecognized`) in place of a claim ([Input](desktop-cli-api.md#input)).
 When the second read, just before the Enter, refuses, the wake's text was
-pasted and is left in `agy`'s input line (`unsubmitted`); the wake stays
+pasted and is left in `agy`'s input line (`held.unsubmitted: true` on that
+run, and on the hold's `wake-held` event when the hold begins there); the wake stays
 held, on the draft it left, until a person sends or clears the line, and it
 is delivered again after that, so word it so that receiving it twice is
 harmless.

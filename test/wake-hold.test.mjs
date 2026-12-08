@@ -455,6 +455,13 @@ test("an agy home's screen holds its wake as a claim does: the input's screen re
   assert.equal(j.tick("2026-09-07T10:03:00Z").action, "delivered");
   assert.deepEqual(j.inputs, ["hello"], "delivers once");
   assert.equal("held" in j.shown().lastRun, false);
+  // Refused just before its Enter: the wake's text is in agy's line, and the record says so.
+  const pasted = deployment();
+  boundary(pasted);
+  const p = job(pasted);
+  p.io.input = () => { throw Object.assign(new Error("dev-1: agy showed a dialog just before the Enter"), { code: "E_SESSION_PROMPT_OPEN", details: { screen: "dialog", unsubmitted: true } }); };
+  assert.deepEqual(p.tick("2026-09-07T10:00:00Z").held, { since, claimReason: null, producer: null, screen: "dialog", unsubmitted: true });
+  assert.deepEqual(heldRows(pasted)[0].data, { schedule: "w", since, claimReason: null, producer: null, screen: "dialog", unsubmitted: true });
   // Any other refusal of a tmux input is no hold, as before.
   const other = deployment();
   boundary(other);

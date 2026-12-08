@@ -121,11 +121,11 @@ any tmux home, until it is cleared or the session starts again. The proposal bel
   screen, takes the Enter. `agy` 1.5.26 shows a paste of 30 lines as `[Pasted text #N +30 lines]`
   and one of 1500 characters as `[Pasted text #N 1500 chars]`; 10 lines and 500 characters show as
   text (seen live). Anything else sends no Enter and refuses `E_SESSION_PROMPT_OPEN` with
-  `details.unsubmitted: true`: the text is left in the line, never cleared, so the next input finds a
-  draft and refuses, and delivery waits until a person answers the dialog and sends or clears the
-  line.
+  `details.unsubmitted: true` (a scheduled wake's `held.unsubmitted`): the text is left in the
+  line, never cleared, so the next input finds a draft and refuses, and delivery waits until a
+  person answers the dialog and sends or clears the line.
 - **A scheduled wake** is held by that refusal: the run is `skipped`, `waiting-on-you`, pending,
-  with `held: {since, claimReason: null, producer: null, screen}` and one `wake-held` event, as a
+  with `held: {since, claimReason: null, producer: null, screen, unsubmitted?}` and one `wake-held` event, as a
   claim's hold is recorded. There is no read ahead of the input's own.
 - **Chat while working:** the broker defers only mail on `working`, so a chat, a waiting sender's
   included, is typed mid-turn, and `agy` queues a line typed mid-turn and runs it as the next prompt
@@ -136,8 +136,10 @@ any tmux home, until it is cleared or the session starts again. The proposal bel
   an upgrade's check, a scheduled wake's look) read `unknown`, as before, so a screen that moves
   between a plan and its apply doesn't make the plan stale.
 - **Readiness** reads the last screen an input read, which the kernel keeps beside the input's lock,
-  outside the home. The version it names is what the home's recorded `agy` executable answers to
-  `--version` when readiness is read: the version that drew the screen can't be read from the pane.
+  outside the home. The version it names is what `agy` answers to `--version` when readiness is
+  read, the executable taken from the host's side only (the home's antigravity launch configuration
+  in the deployment or on this machine, else `agy` on PATH), never from the home's own record, which
+  its agent can write. The version that drew the screen can't be read from the pane.
 - **One feature word**, `session-input-screen-refusal`. `wakeHold: "on-screen"` and inspect's new
   states need none: a client reads a `wakeHold` it doesn't know as `unknown`, and takes `idle`,
   `working` and `blocked` as it does from a provider home.
@@ -247,9 +249,10 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
   new `agy` that draws them otherwise ends its start `blocked` and has every input refused, with
   readiness `antigravity-screen-unrecognized` naming its version, rather than typed into. Then the
   fixtures need updating.
-- **A screen with a dialog's words in it** (an agent's reply that quotes `Run this command?`, say)
-  reads `blocked` while they show: inputs wait for the screen to scroll on. Failing closed is the
-  choice.
+- **A screen with a dialog's words in it** (an agent's reply, or a sent message, that quotes `Run
+  this command?`, say) reads `blocked` while they show: inputs wait for the screen to scroll on.
+  Failing closed is the choice. Only an input's own text, alone in the input box at the read before
+  its Enter, is not searched for them.
 - **Shared user state** (section 3): the sign-in, the settings and trust list, the user's personal
   skills seen by every agent, and conversation history, shared across homes and with the person's
   own `agy` use. A retire leaves the trust entry and the history.
