@@ -33,6 +33,7 @@ build, against the kernel before this change):
 |---|---|
 | `oats spawn --harness antigravity` | `E_UNSUPPORTED_HARNESS`: `unknown harness "antigravity" (pi\|claude\|codex)` |
 | `soul launch set`, `session start\|restart`, `launch-config preview` with `--harness antigravity` | `E_BAD_ARGS`: `--harness must be one of pi, claude, codex` |
+| `instance suggest-name --harness antigravity` | `E_BAD_ARGS`: `--harness must be one of pi\|claude\|codex` |
 | a committed soul's `launch.harness` | its workspace read skips the soul (`E_WORKSPACE_SCHEMA`: `…#/launch/harness: expected one of "pi", "claude", "codex"`), so the soul isn't offered |
 | `oats-local.yaml` (`launch-configs`, `souls.launch`) | `E_WORKSPACE_SCHEMA` for the whole file: every command that reads it refuses |
 | this machine's `~/.oats/config/launch-configs.yaml` | `E_LAUNCH_CONFIG_INVALID`: `needs harness: one of pi, claude, codex` |

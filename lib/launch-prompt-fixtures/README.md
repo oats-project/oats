@@ -125,14 +125,16 @@ Enter only while the screen IS the entry for the home being started.
    `>`, an ordinal, a fourth field) is not a status row, and the screen is then
    no match.
 3. Join what is left, and compare it with the entry's `text`, its
-   `{workspace}` replaced by the home's real path, with **all whitespace
+   `{workspace}` replaced by the path OATS gave tmux to start `agy` in (`tmux
+   -c`: the home as spelled for a spawn, its real path for a start), with **all whitespace
    removed on both sides**. Equality, never a contains test.
 
 Step 3 is wider than Claude's normalization on purpose, and only as far as
 `agy` needs: it wraps a long workspace path at any character (at a hyphen, in
 the captures), which a joining space would break. A path that differs from the
 home's only by whitespace would also match; `agy` names the directory OATS
-started it in. Anything else on the screen, the options in another order, the
+started it in, as tmux gave it (its `$PWD`): through a symlink it shows the
+link, and under `$HOME` the whole path, never `~`. Anything else on the screen, the options in another order, the
 selection (`>`) on `No, exit`, another directory or a parent of it, is no
 match: no key, and the start ends `blocked` once that screen has held still for
 2 s.
@@ -165,10 +167,13 @@ One entry today, `antigravity-workspace-trust-1`, from `agy` 1.5.26 on
 darwin-arm64. The captures are in `test/fixtures/launch-prompts/agy-*.txt`,
 hashed in `agy-provenance.json`: the question with no status row, a partial
 one, a full one and a wrapped path, at 80x24 and 120x40; the sign-in frame
-every start paints first; idle and working sessions; and a draft. They were
-taken with `tmux capture-pane -p` in a private tmux socket, in empty throwaway
-directories under `/private/tmp/oats-agy-fixture`, with no key sent before the
-capture. Two have the account's row replaced (`person@example.com`). A new agy
+every start paints first; idle and working sessions; a draft; and the question
+of a start through a symlink and of one under `$HOME`. They were taken with
+`tmux capture-pane -p` in a private tmux socket, in empty throwaway
+directories under `/private/tmp/oats-agy-fixture` (one under `$HOME`), with no
+key sent before the capture. Two have the account's row replaced
+(`person@example.com`), and the one under `$HOME` its host-specific prefix
+(`/Users/person/…`). A new agy
 wording is a new entry, recorded the same way, in a reviewed change; never
 widen the match.
 

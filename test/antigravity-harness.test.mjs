@@ -6,17 +6,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import { FRESH_REASON } from "../lib/session-resume-contract.mjs";
-import { LAUNCH_HARNESSES, describeLaunchCommand, inspectInstanceSession, renderLaunchRecipe, resolveLaunchSelection, resolveModelPreference, resumeConversation, validateLaunchConfig } from "../lib/core.mjs";
+import { LAUNCH_HARNESSES, describeLaunchCommand, harnessProcesses, inspectInstanceSession, renderLaunchRecipe, resolveLaunchSelection, resolveModelPreference, resumeConversation, startInstanceSession, stopInstanceSession, validateLaunchConfig } from "../lib/core.mjs";
 import { antigravityTrustScreens, createLaunchPromptController } from "../lib/launch-prompts.mjs";
 import { ANTIGRAVITY_TRUST_ENTRIES, antigravitySessionScreen, isAntigravityStatusRow, matchAntigravityTrust, validateAntigravityTrustEntries } from "../lib/antigravity-screen.mjs";
 import { restartRemote } from "../lib/servers.mjs";
 import { validateTrigger } from "../lib/triggers.mjs";
 import { validateDefinition } from "../lib/schedule.mjs";
+import YAML from "yaml";
 import { v2Deployment } from "./helpers/v2-deployment.mjs";
 
 const FIXTURES = new URL("./fixtures/launch-prompts/", import.meta.url);
@@ -259,6 +260,61 @@ test("A3: the recognizers over every capture, and the entry's loader", () => {
     ["selected not the first option", { ...entry, selected: "> No, exit" }],
     ["no provenance", { ...entry, provenance: [] }],
   ]) assert.throws(() => validateAntigravityTrustEntries([structuredClone(broken)]), Error, label);
+});
+
+// agy names the directory tmux started it in, as tmux gave it (its $PWD), not its real path: a
+// start through a symlink shows the link (trust-symlink-120x40), and a home under $HOME is shown
+// whole, never as ~ (trust-under-home-120x40). The controller is given that same path.
+test("A3: agy's question names the directory as tmux gave it, under $HOME too: the match takes that path", () => {
+  const link = "/private/tmp/oats-agy-fixture/sym-link-1796738047";
+  assert.ok(matchAntigravityTrust(screen("trust-symlink-120x40"), { workspace: link }));
+  assert.equal(matchAntigravityTrust(screen("trust-symlink-120x40"), { workspace: "/private/tmp/oats-agy-fixture/sym-real-1796738047" }), null, "not its real path");
+  const underHome = "/Users/person/OATS/agents/oats-developer/instances/home-probe-1796738032";
+  assert.ok(matchAntigravityTrust(screen("trust-under-home-120x40"), { workspace: underHome }));
+  assert.equal(matchAntigravityTrust(screen("trust-under-home-120x40"), { workspace: "~/OATS/agents/oats-developer/instances/home-probe-1796738032" }), null);
+});
+
+test("A3: a spawn through a symlinked deployment path and a later start each answer agy's question once (real tmux, synthetic agy)", async (t) => {
+  const dfx = v2Deployment();
+  t.after(() => dfx.cleanup());
+  // SYNTHETIC agy: draws the recorded trust question naming its $PWD, as agy does, logs every key,
+  // and on Enter shows the recorded session screen.
+  const stub = join(dfx.base, "agy-trust-stub");
+  writeFileSync(stub, `#!${process.execPath}
+const fs = require("fs");
+const question = fs.readFileSync(${JSON.stringify(new URL("agy-1.5.26-darwin-arm64-trust-80x24.txt", FIXTURES).pathname)}, "utf8").replace("/private/tmp/oats-agy-fixture/fresh/home", process.env.PWD);
+const idle = fs.readFileSync(${JSON.stringify(new URL("agy-1.5.26-darwin-arm64-idle-after-trust-80x24.txt", FIXTURES).pathname)}, "utf8");
+process.stdout.write(question.replace(/\\n$/, ""));
+process.stdin.setRawMode(true); process.stdin.resume();
+process.stdin.on("data", (d) => { fs.appendFileSync("stub-keys.log", JSON.stringify(d.toString()) + "\\n"); if (d.includes(13)) process.stdout.write("\\x1b[2J\\x1b[H" + idle.replace(/\\n$/, "")); });
+`);
+  chmodSync(stub, 0o755);
+  const local = YAML.parse(readFileSync(join(dfx.dep, "oats-local.yaml"), "utf8"));
+  writeFileSync(join(dfx.dep, "oats-local.yaml"), YAML.stringify({ ...local, "launch-configs": { agy: { harness: "antigravity", executable: stub } } }));
+  const linked = join(dfx.base, "deployment-link");
+  symlinkSync(dfx.dep, linked);
+  const keysOf = (h) => existsSync(join(h, "stub-keys.log")) ? readFileSync(join(h, "stub-keys.log"), "utf8").trim().split("\n").map(JSON.parse) : [];
+
+  const spawned = dfx.cli(["spawn", "dev", "--name", "agy-linked", "--launch-config", "agy", "--dir", linked, "--task", "x", "--json"]);
+  assert.equal(spawned.status, 0, spawned.stdout + spawned.stderr);
+  const result = spawned.json().result;
+  const home = realpathSync(result.home);
+  assert.notEqual(result.home, home, "the spawn spelled its home through the link");
+  assert.equal(result.launchPrompts.status, "completed", JSON.stringify(result.launchPrompts));
+  assert.equal(result.launchPrompts.answers[0].class, "antigravityWorkspaceTrust");
+  assert.deepEqual(keysOf(home), ["\r"], "one Enter");
+
+  // A start runs agy in the real path, and the question names that.
+  for (const deadline = Date.now() + 10000; ; await new Promise((r) => setTimeout(r, 25))) {
+    const meta = JSON.parse(readFileSync(join(home, "instance.json"), "utf8"));
+    if ((await dfx.inEnv(() => harnessProcesses(meta.tmux))).length) break;
+    assert.ok(Date.now() < deadline, "the stub runs under the pane");
+  }
+  await dfx.inEnv(() => stopInstanceSession(home));
+  unlinkSync(join(home, "stub-keys.log"));
+  const started = await dfx.inEnv(() => startInstanceSession(home));
+  assert.equal(started.launchPrompts.status, "completed", JSON.stringify(started.launchPrompts));
+  assert.deepEqual(keysOf(home), ["\r"], "one Enter");
 });
 
 // ---------------------------------------------------------------- A4, A5: a lost session, running

@@ -20,7 +20,9 @@
     harness "antigravity" (pi|claude|codex)`; `oats soul launch set`, `oats
     session start|restart` and `oats launch-config preview` with `--harness
     antigravity`: `E_BAD_ARGS`, `--harness must be one of pi, claude, codex`
-    (`soul launch set` adds `(got "antigravity")`);
+    (`soul launch set` adds `(got "antigravity")`); `oats instance suggest-name
+    --harness antigravity`: `E_BAD_ARGS`, `--harness must be one of
+    pi|claude|codex`;
   - a schedule's `harness`: `E_SCHEDULE_INVALID`, `harness: pi, claude or
     codex`; a trigger's `spawn.harness`: `E_TRIGGER_INVALID`,
     `spawn.harness: pi, claude or codex`; a server-routed start's
