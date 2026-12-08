@@ -1,0 +1,24 @@
+Accessing workspace:
+
+/private/tmp/oats-agy-fixture/fresh/agents/oats-developer/instances/a-rather-
+long-instance-name-for-wrapping
+
+Do you trust the contents of this project?
+
+Antigravity CLI requires permission to read, edit, and execute files here.
+
+> Yes, I trust this folder
+  No, exit
+
+  ↑/↓ Navigate · enter Confirm
+                                                auto · Gemini 4 Hydrogen · xhigh
+
+
+
+
+
+
+
+
+
+

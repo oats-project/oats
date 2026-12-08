@@ -1,0 +1,24 @@
+    ▀▀▀▀▀▀▀▀      Gemini 4 Hydrogen (XHigh)
+   ▄▀▀    ▀▀▄     /private/tmp/oats-agy-fixture/fresh/home
+  ▄▀▀      ▀▀▄
+
+────────────────────────────────────────────────────────────
+> Write a numbered list of 40 short facts about the Moon, one per line.
+
+▸ Thought for 14s
+
+
+  1. The Moon is Earth's only natural satellite.
+  2. It is the fifth-largest moon in the Solar System.
+  3. The Moon's average distance from Earth is about 384,400 kilometers (238,
+  855 miles).
+  4. Its diameter is roughly 3,474 kilometers, about one-quarter the width of
+  Earth.
+  5. Surface gravity on the Moon is about one-sixth as strong as Earth's
+  gravity.
+  6. The Moon is tidally locked to Earth, so roughly the same side always
+⣾  Final enumeration verification confirms exactly forty items matched to... 12s
+────────────────────────────────────────────────────────────────────────────────
+> Auto mode: edits & safe commands auto-approved (shift+tab to cycle)
+────────────────────────────────────────────────────────────────────────────────
+esc to cancel                                   auto · Gemini 4 Hydrogen · xhigh

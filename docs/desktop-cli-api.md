@@ -66,7 +66,9 @@ see the [official catalog](official-catalog.md) for current pins.
   with against that kernel's own version, so never finds it above. A
   `desktopApi` other than 1 is refused (`newerApi` on the candidate when it is
   a higher one).
-- `harnesses` is what `--harness` accepts; `sessionBackends` the kernel's own
+- `harnesses` is what `--harness` accepts (`antigravity`, the Antigravity CLI,
+  from 0.70.9: a client shows a harness it does not know by its raw value);
+  `sessionBackends` the kernel's own
   session backends: `["tmux"]` since 0.31.0, when Herdr was removed (`--backend
   herdr` is refused with `E_HERDR_REMOVED`). With the feature
   `session-providers`, `--backend` also takes a session provider's name: a
@@ -2252,7 +2254,7 @@ Feature `soul-launch` (OATS 0.53.0). The supported writer of
 [launch preference](#launch-preferences) on this machine.
 
 ```text
-oats soul launch set <soul>|'*' (--launch-config <name>|none | --harness pi|claude|codex [--model <id>]) [--plan] [--dir <d>] --json
+oats soul launch set <soul>|'*' (--launch-config <name>|none | --harness pi|claude|codex|antigravity [--model <id>]) [--plan] [--dir <d>] --json
 oats soul launch remove <soul>|'*'|<exact key> [--plan] [--dir <d>] --json
 ```
 
@@ -2624,8 +2626,8 @@ it. Design: [soul launch preferences](design/2026-09-28-soul-launch-preference.m
 Every object shape here is closed.
 
 - **The soul** may declare `launch: {harness, model?}` in soul.yaml.
-  - `harness` is `pi`, `claude` or `codex`. `model` is a non-empty model id for
-    that harness.
+  - `harness` is `pi`, `claude`, `codex` or `antigravity` (0.70.9). `model` is
+    a non-empty model id for that harness.
   - Nothing else is allowed (no args, env, yolo or executable; those stay host
     facts, in launch configurations). Another key is `E_WORKSPACE_SCHEMA`.
   - A package soul may declare one too.
@@ -3578,7 +3580,7 @@ may land on another.
   - The text answer is the name, or `numbered (<reason>: <message>)`.
 - **Refusals** (`E_BAD_ARGS` unless named): a `--soul` that is not a soul
   name's shape; neither or both of `--task` and `--task-file`, or one
-  that cannot be read; a `--harness` other than pi, claude or codex; a
+  that cannot be read; a `--harness` other than pi, claude, codex or antigravity; a
   `--harness` that is not the named configuration's; a flag or argument it
   does not take; `--server`. An unknown `--launch-config` is
   `E_LAUNCH_CONFIG_UNKNOWN`.
@@ -8366,7 +8368,7 @@ harness receipt. See [execution targets](execution-targets.md).
 ### Start and restart
 
 ```text
-oats session start --home <abs> [--launch-config <name>|none] [--harness pi|claude|codex] [--model <id>] [--yolo|--no-yolo] [--server <id>] --json
+oats session start --home <abs> [--launch-config <name>|none] [--harness pi|claude|codex|antigravity] [--model <id>] [--yolo|--no-yolo] [--server <id>] --json
 oats session start --resume --home <abs> --json
 oats session restart --home <abs> [the same options] [--stop-grace <1-300 s>] --json
 oats session resume [--deployment <dir>] [--plan [--without-provider-inspect]] --json
@@ -9372,7 +9374,7 @@ changes `installed` or `active`). `maxConcurrent` is the effective scheduled-job
 <a id="the-harness-rename-feature-harness-oats-0270"></a>
 ## Harness input spellings
 
-What starts an instance (pi, claude or codex) is its **harness** (feature
+What starts an instance (pi, claude, codex or antigravity) is its **harness** (feature
 `harness`), and every output uses that name. These inputs still accept the
 older `runtime` spelling: it is read as `harness`, and the next write records
 `harness`. A pair that disagrees is refused.

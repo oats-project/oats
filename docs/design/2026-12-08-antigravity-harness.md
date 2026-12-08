@@ -1,7 +1,8 @@
 # The Antigravity CLI as a harness: `antigravity`
 
-**Status:** proposed. The contract part (sections 1 to 3) waits on both maintainers' sides. Nothing
-is implemented. This is a patch-release exception to the freeze on this repository
+**Status:** proposed. The contract part (sections 1 to 3) waits on both maintainers' sides. The
+name, the launch, the trust question at launch and the docs (sections 1, 3 and 4) are implemented;
+section 2's proposal is not. This is a patch-release exception to the freeze on this repository
 ([hold oats-project/oats#2152](https://github.com/oats-project/oats/issues/2152)), on the project
 owner's direct word: this harness and nothing else.
 
@@ -25,18 +26,22 @@ The facts below come from a probe of `agy` 1.5.26 on macOS, run by hand in a mad
 The value is the product's name, as `claude`, `codex` and `pi` are. The executable it runs is `agy`,
 looked up as every harness's executable is; a launch configuration's `executable` can name another.
 
-**What an older kernel does with it.** It refuses before it creates anything:
+**What an older kernel does with it.** It refuses before it creates anything (as found in the
+build, against the kernel before this change):
 
 | Where the name appears | An older kernel answers |
 |---|---|
-| `oats spawn --harness antigravity`, `soul launch set` | `E_BAD_ARGS`: `--harness must be one of pi, claude, codex` |
-| a soul's `launch.harness` | `E_UNSUPPORTED_HARNESS`: `unknown harness "antigravity" (pi\|claude\|codex)` at spawn |
-| a launch configuration in `oats-local.yaml` | its validation error: `needs harness: one of pi, claude, codex` |
+| `oats spawn --harness antigravity` | `E_UNSUPPORTED_HARNESS`: `unknown harness "antigravity" (pi\|claude\|codex)` |
+| `soul launch set`, `session start\|restart`, `launch-config preview` with `--harness antigravity` | `E_BAD_ARGS`: `--harness must be one of pi, claude, codex` |
+| a committed soul's `launch.harness` | its workspace read skips the soul (`E_WORKSPACE_SCHEMA`: `…#/launch/harness: expected one of "pi", "claude", "codex"`), so the soul isn't offered |
+| `oats-local.yaml` (`launch-configs`, `souls.launch`) | `E_WORKSPACE_SCHEMA` for the whole file: every command that reads it refuses |
+| this machine's `~/.oats/config/launch-configs.yaml` | `E_LAUNCH_CONFIG_INVALID`: `needs harness: one of pi, claude, codex` |
 | a schedule or trigger spec | its harness-list refusal |
 
 An older kernel's message can't change, so the release notes carry the remedy: **a soul or a
 configuration that names `antigravity` needs the patch release that ships it (0.70.9) or later on every machine that spawns it.**
-Until then, keep the name in `oats-local.yaml` (one host) rather than in a committed soul. An older
+Until then, keep the name on the host that runs `agy` (its own `oats-local.yaml`, or `--harness`)
+rather than in a committed soul. An older
 Desktop shows the raw value `antigravity` with no mark.
 
 ## 2. Waiting on a person: what holds an automated keystroke
@@ -60,6 +65,10 @@ So no hook-built claim can cover this harness's dialogs, and this change install
 | the input line holds text (`> half typed draft`), and the idle hint `? for shortcuts` is gone | a person is typing |
 | footer `esc to cancel` with no dialog | a turn is running; typed input is queued and runs as the next prompt |
 | empty input line and `? for shortcuts` | idle |
+
+Today the host wake broker defers only mail on `working`: a chat, a waiting sender's included, is
+typed into an `agy` pane mid-turn, and `agy` queues a line typed mid-turn and runs it as the next
+prompt.
 
 **The proposal** (contract):
 
@@ -113,9 +122,21 @@ launching user's:
 **Trust.** `agy` asks "Do you trust the contents of this project?" once for each new directory. The
 entry is the exact path: a trusted parent doesn't cover a child, so every new home asks. The kernel
 answers it at the home's first launch through its launch-prompt controller: one Enter, sent only
-while the normalized screen equals the recorded trust question (a fixture beside Claude's
-development-channel confirmation). `agy` then writes its own entry. **The kernel never edits that
-file.** Whether `--dangerously-skip-permissions` (yolo) skips the question is checked in the build.
+while the screen is the recorded trust question for the home (a fixture beside Claude's
+development-channel confirmation). The screen carries the path, which `agy` wraps at any
+character, and a status row it paints in stages (mode · model · effort), so the match is the
+recorded dialog with all whitespace removed, plus at most one status row: the entry's enumerated
+tolerance (`lib/launch-prompt-fixtures/README.md`). `agy` then writes its own entry. **The kernel
+never edits that file.** Whether `--dangerously-skip-permissions` (yolo) skips the question was not
+checked: the sessions that built and verified this refuse a yolo launch of `agy`. The exact match
+holds either way.
+
+The question doesn't hold the first turn back: `agy` runs the `-i` prompt behind it, and the
+answer to the task's first prompt was already on screen when the Enter landed in the recordings.
+
+The controller watches every tmux start of an Antigravity home, not only the first: `agy`'s
+session screen, idle or with a turn running (`esc to cancel`, no dialog, an empty input line), ends
+the start with no key.
 
 | | Adds to the user's state | Retire takes back |
 |---|---|---|
@@ -141,6 +162,8 @@ harness's own history. Both are listed in the limits.
 - **Running:** `agy` is a plain non-shell process in the pane. Inspect's harness-agnostic check
   already reads it as running, with no change.
 - **A lost session** starts a fresh conversation (resume unproven), as Codex does.
+- **No native start is recorded:** `packages/record` knows no transcript location of `agy`'s, so an
+  `agy` launch runs without its recorder, and transcript capture finds none of its conversations.
 - **Authentication** is `agy`'s own: the person signs in once, natively. OATS handles no credential.
 
 ## 5. Desktop
@@ -165,6 +188,10 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
 - **The binary updates itself** under a running deployment. A launch pin's check can't hold it.
 - **Activity on the roster:** `activity` stays `null`, as for Codex. The screen reading feeds
   delivery, not the roster.
+- **Transcripts:** `agy` keeps them under the user's `~/.gemini`; OATS records no native start for
+  an `agy` launch, and transcript capture finds none.
+- **Yolo and the trust question:** whether `--dangerously-skip-permissions` skips the question was
+  not checked (section 3).
 - **Permission prompts and auto mode:** in `agy`'s default mode an unattended agent stops at every
   permission dialog until a person answers. Its auto mode runs commands in its own sandbox instead
   (network blocked). Which mode a home runs in is the person's `agy` setting, not OATS's.

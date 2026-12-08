@@ -1,0 +1,288 @@
+// The Antigravity CLI (`agy`) as the harness `antigravity` (docs/design/2026-12-08-antigravity-harness.md):
+// its name in every harness list and schema (A1, A6), its launch (A2), its workspace-trust question
+// and session screens at launch (A3), a lost session's fresh start (A4) and running detection (A5).
+// The agy screens are real captures of agy 1.5.26 (test/fixtures/launch-prompts/agy-*,
+// agy-provenance.json); the pane and the process table are the inspector's own seam.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import Ajv2020 from "ajv/dist/2020.js";
+import { FRESH_REASON } from "../lib/session-resume-contract.mjs";
+import { LAUNCH_HARNESSES, describeLaunchCommand, inspectInstanceSession, renderLaunchRecipe, resolveLaunchSelection, resolveModelPreference, resumeConversation, validateLaunchConfig } from "../lib/core.mjs";
+import { antigravityTrustScreens, createLaunchPromptController } from "../lib/launch-prompts.mjs";
+import { ANTIGRAVITY_TRUST_ENTRIES, antigravitySessionScreen, isAntigravityStatusRow, matchAntigravityTrust, validateAntigravityTrustEntries } from "../lib/antigravity-screen.mjs";
+import { restartRemote } from "../lib/servers.mjs";
+import { validateTrigger } from "../lib/triggers.mjs";
+import { validateDefinition } from "../lib/schedule.mjs";
+import { v2Deployment } from "./helpers/v2-deployment.mjs";
+
+const FIXTURES = new URL("./fixtures/launch-prompts/", import.meta.url);
+const screen = (name) => readFileSync(new URL(`agy-1.5.26-darwin-arm64-${name}.txt`, FIXTURES), "utf8");
+// The directories the captures were made in (agy-provenance.json): agy names its own in the question.
+const CAPTURED = "/private/tmp/oats-agy-fixture/fresh";
+const WORKSPACE = { home: `${CAPTURED}/home`, wide: `${CAPTURED}/wide`, wrapped: `${CAPTURED}/agents/oats-developer/instances/a-rather-long-instance-name-for-wrapping` };
+const TRUST = [["trust-80x24", WORKSPACE.home], ["trust-partial-status-80x24", WORKSPACE.home], ["trust-wrapped-80x24", WORKSPACE.wrapped], ["trust-no-status-120x40", WORKSPACE.wide], ["trust-120x40", WORKSPACE.wide]];
+const MODEL = "gemini-4-hydrogen-xhigh";
+
+const fx = v2Deployment();
+test.after(() => fx.cleanup());
+// agy is looked up on PATH as every harness's executable is: the fixture's inert one.
+writeFileSync(join(fx.base, "runtime-stub", "agy"), "#!/bin/sh\nexit 0\n");
+chmodSync(join(fx.base, "runtime-stub", "agy"), 0o755);
+
+// ---------------------------------------------------------------- A1, A6: the name
+
+test("A1: every harness list takes antigravity, and a refusal names it among the choices", async () => {
+  assert.ok(LAUNCH_HARNESSES.includes("antigravity"));
+  assert.doesNotThrow(() => validateLaunchConfig("agy", { harness: "antigravity" }));
+  assert.throws(() => validateLaunchConfig("agy", { harness: "antigravity2" }), (e) => e.code === "E_LAUNCH_CONFIG_INVALID" && e.message.includes("one of pi, claude, codex, antigravity"));
+  assert.equal(resolveLaunchSelection({ launchConfigs: Object.create(null), agent: { harness: "claude" }, selection: { harness: "antigravity" } }).harness, "antigravity");
+  assert.throws(() => resolveLaunchSelection({ launchConfigs: Object.create(null), agent: { harness: "antigravity2" }, selection: {} }), (e) => e.code === "E_UNSUPPORTED_HARNESS" && e.message.includes("(pi|claude|codex|antigravity)"));
+
+  const trigger = (harness) => ({ id: "kb-review", enabled: true, kind: "trigger",
+    on: { source: "github.pull_request", repo: "github.com/acme/knowledge", events: ["opened"], labels: ["okf-harvest"], base: "main", poll: "2m" },
+    spawn: { soul: "reviewer", purpose: "review-pr-{number}", task: "Review {repo}#{number}.", harness } });
+  assert.equal(validateTrigger(trigger("antigravity")).spawn.harness, "antigravity");
+  assert.throws(() => validateTrigger(trigger("antigravity2")), (e) => e.code === "E_TRIGGER_INVALID" && e.field === "spawn.harness" && e.message.includes("antigravity"));
+
+  const schedule = (harness) => ({ id: "digest", kind: "spawn", cron: "0 7 * * *", tz: "UTC", agent: "reviewer", task: "Digest.", harness });
+  assert.equal(validateDefinition(fx.dep, schedule("antigravity"), { checkAgent: false }).harness, "antigravity");
+  assert.throws(() => validateDefinition(fx.dep, schedule("antigravity2"), { checkAgent: false }), (e) => e.code === "E_SCHEDULE_INVALID" && e.field === "harness" && e.message.includes("antigravity"));
+
+  // A remote start's harness is checked before the server is even looked up.
+  assert.throws(() => restartRemote("no-such-server", { instance: "x", harness: "antigravity2" }), (e) => e.code === "E_BAD_ARGS" && e.message === "harness must be pi, claude, codex or antigravity");
+  assert.throws(() => restartRemote("no-such-server", { instance: "x", harness: "antigravity" }), (e) => !/harness must be/.test(e.message), "antigravity passes the harness check");
+
+  const version = fx.cli(["version", "--json"]).json();
+  assert.deepEqual(version.harnesses, ["pi", "claude", "codex", "antigravity"]);
+  for (const [argv, code] of [[["spawn", "dev", "--task", "x", "--harness", "nope", "--json"], "E_UNSUPPORTED_HARNESS"], [["soul", "launch", "set", "dev", "--harness", "nope", "--json"], "E_BAD_ARGS"]]) {
+    const refused = fx.cli(argv).json();
+    assert.equal(refused.ok, false, argv.join(" "));
+    assert.equal(refused.error.code, code, argv.join(" "));
+    assert.match(refused.error.message, /antigravity/, `${argv.join(" ")}: ${refused.error.message}`);
+  }
+});
+
+test("A6: the soul and oats-local schemas take launch.harness antigravity and refuse antigravity2", () => {
+  const ajv = new Ajv2020({ allErrors: true, strict: false, allowUnionTypes: true });
+  const schema = (name) => ajv.compile(JSON.parse(readFileSync(new URL(`../docs/${name}.schema.json`, import.meta.url), "utf8")));
+  const soul = schema("soul"), local = schema("oats-local");
+  const soulDoc = (harness) => ({ schemaVersion: 2, name: "dev", description: "A developer.", work: "directory", launch: { harness, model: MODEL } });
+  const localDoc = (harness) => ({ schemaVersion: 2, workspace: "github.com/acme/workspace",
+    "launch-configs": { agy: { harness, executable: "agy" } }, souls: { launch: { dev: { harness, model: MODEL } } } });
+  assert.equal(soul(soulDoc("antigravity")), true, JSON.stringify(soul.errors));
+  assert.equal(local(localDoc("antigravity")), true, JSON.stringify(local.errors));
+  assert.equal(soul(soulDoc("antigravity2")), false);
+  assert.equal(local(localDoc("antigravity2")), false);
+  assert.equal(local({ schemaVersion: 2, workspace: "github.com/acme/workspace", "launch-configs": { agy: { harness: "antigravity2" } } }), false, "a launch configuration's harness");
+  assert.equal(local({ schemaVersion: 2, workspace: "github.com/acme/workspace", souls: { launch: { dev: { harness: "antigravity2" } } } }), false, "a launch preference's harness");
+});
+
+// ---------------------------------------------------------------- A2: the launch
+
+test("A2: the launch is agy [--model <id>] [--dangerously-skip-permissions] -i <task prompt>, started in the home", () => {
+  const home = "/tmp/agy home";
+  const argv = (recipe) => describeLaunchCommand(renderLaunchRecipe({ harness: "antigravity", executable: "/x/agy", args: [], env: {}, model: null, hooks: { launch: {}, env: {}, contributions: [] }, ...recipe }, { home, instance: "n" }));
+  const prompt = "Read TASK.md in this directory first: it is your briefing and your task.";
+  assert.deepEqual(argv({ model: MODEL }), { executable: "/x/agy", argv: ["--model", MODEL, "-i", prompt], environment: [{ name: "OATS_INSTANCE", redacted: true }, { name: "OATS_INSTANCE_HOME", redacted: true }] });
+  assert.deepEqual(argv({ model: MODEL, yolo: true }).argv, ["--model", MODEL, "--dangerously-skip-permissions", "-i", prompt]);
+  assert.deepEqual(argv({}).argv, ["-i", prompt], "no model: no --model, agy's own default");
+  assert.deepEqual(argv({ args: ["--effort", "max"], hooks: { launch: { antigravity: "--sandbox" }, env: {}, contributions: [] } }).argv, ["-i", prompt, "--effort", "max", "--sandbox"], "configuration and capability args follow the kernel's");
+  assert.throws(() => renderLaunchRecipe({ harness: "antigravity", executable: "/x/agy", args: [], env: {}, hooks: { launch: {}, env: {}, contributions: [] } }, { home, instance: "n", resume: { sessionId: "s", prompt: "p" } }), /no resume rendering/);
+
+  // agy's own ids pass bare; another provider's id is no agy id.
+  assert.equal(resolveModelPreference(MODEL, "antigravity"), MODEL);
+  assert.equal(resolveModelPreference(`openai/gpt-5.5,${MODEL}`, "antigravity"), MODEL);
+  assert.equal(resolveModelPreference("openai/gpt-5.5", "antigravity"), "");
+  assert.equal(resolveModelPreference("", "antigravity"), "");
+  assert.throws(() => resolveLaunchSelection({ launchConfigs: Object.create(null), agent: { harness: "pi" }, selection: { harness: "antigravity", model: "openai/gpt-5.5" } }), (e) => e.code === "E_MODEL_UNKNOWN", "an explicit model with no agy entry is refused, as for Codex");
+  assert.equal(resolveLaunchSelection({ launchConfigs: Object.create(null), agent: { harness: "pi", model: "openai/gpt-5.5" }, selection: { harness: "antigravity" } }).model, "", "another harness's model is never passed to agy");
+});
+
+test("A2: a spawn of --harness antigravity --model records and describes the agy launch; agy missing names agy", async () => {
+  const spawned = await fx.spawn("dev", { name: "agy-launch", harness: "antigravity", model: MODEL });
+  const meta = JSON.parse(readFileSync(join(spawned.home, "instance.json"), "utf8"));
+  assert.equal(meta.harness, "antigravity");
+  assert.equal(meta.launch.harness, "antigravity");
+  assert.equal(meta.launch.executable, join(fx.base, "runtime-stub", "agy"), "agy is looked up on PATH");
+  const { executable, argv } = describeLaunchCommand(meta.command);
+  assert.equal(executable, join(fx.base, "runtime-stub", "agy"));
+  assert.deepEqual(argv, ["--model", MODEL, "-i", "Read TASK.md in this directory first: it is your briefing and your task."]);
+  assert.ok(!existsSync(join(spawned.home, ".agents", "hooks.json")), "no hook in the home");
+
+  const refused = fx.cli(["spawn", "dev", "--purpose", "agy-missing", "--harness", "antigravity", "--no-launch", "--task", "x", "--json"], { env: { PATH: `${dirname(process.execPath)}:/usr/bin:/bin` } }).json();
+  assert.equal(refused.ok, false, JSON.stringify(refused));
+  assert.equal(refused.error.code, "E_HARNESS_UNAVAILABLE");
+  assert.match(refused.error.message, /agy binary not found on PATH/);
+});
+
+// ---------------------------------------------------------------- A3: the trust question at launch
+
+const target = { socket: "/private/test.sock", windowId: "@4", paneId: "%7", pid: "42" };
+/** A controller over agy's screens for `workspace`, on a fake transport: `io.text` is the screen;
+ *  an Enter shows `afterEnter`. */
+function agyLaunch(t, { text, workspace, afterEnter = screen("idle-after-trust-80x24") }) {
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "oats-agy-prompt-")));
+  const home = join(base, "home");
+  mkdirSync(home);
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const io = { time: 0, text, sends: [], audits: [], retained: [],
+    snapshot(tgt) { return { ...tgt, width: 80, height: 24, text: typeof this.text === "function" ? this.text(this) : this.text }; },
+    send(tgt, key) { this.sends.push(key); this.text = afterEnter; return { status: "submitted" }; },
+  };
+  const controller = createLaunchPromptController({ home, startId: "start-test", transport: io,
+    screens: antigravityTrustScreens({ workspace: workspace ?? home }),
+    audit: (data) => { io.audits.push(data); return { ok: true, row: { data }, results: [{ path: join(home, "events.jsonl"), ok: true }] }; },
+    retainFrame: (input) => { io.retained.push({ outcome: input.outcome, recognition: input.recognition }); return { ok: true }; },
+    now: () => io.time, sleep: (ms) => { io.time += ms; } });
+  return { controller, io, home };
+}
+
+for (const [name, workspace] of TRUST) {
+  test(`A3: agy's recorded trust question (${name}) gets exactly one Enter and the start completes on its session`, (t) => {
+    const { controller, io } = agyLaunch(t, { text: screen(name), workspace });
+    const result = controller.observeNew(target);
+    assert.equal(result.status, "completed", result.reason);
+    assert.equal(result.reason, "recognized launch boundary");
+    assert.deepEqual(io.sends, ["Enter"]);
+    assert.deepEqual(result.answers, [{ class: "antigravityWorkspaceTrust", signatureId: "antigravity-workspace-trust-1", status: "submitted" }]);
+    assert.deepEqual(io.audits.map((a) => a.status), ["attempted", "submitted", "completed"]);
+    assert.equal(io.audits[0].class, "antigravityWorkspaceTrust");
+    assert.deepEqual(io.retained, [{ outcome: "completed", recognition: "session-screen" }]);
+  });
+}
+
+test("A3: the question for another directory, or with anything else on the screen, gets no key", (t) => {
+  const cases = [
+    ["another workspace", screen("trust-80x24"), `${WORKSPACE.home}2`],
+    ["a parent of the workspace", screen("trust-80x24"), CAPTURED],
+    ["the options swapped", screen("trust-80x24").replace("> Yes, I trust this folder\n  No, exit", "> No, exit\n  Yes, I trust this folder"), WORKSPACE.home],
+    ["the selection on No", screen("trust-80x24").replace("> Yes, I trust this folder\n  No, exit", "  Yes, I trust this folder\n> No, exit"), WORKSPACE.home],
+    ["a status row with an ordinal", screen("trust-80x24").replace("auto · Gemini 4 Hydrogen · xhigh", "1. Yes, I trust this folder"), WORKSPACE.home],
+    ["a status row with a question", screen("trust-80x24").replace("auto · Gemini 4 Hydrogen · xhigh", "auto · Gemini? · xhigh"), WORKSPACE.home],
+    ["a status row of four fields", screen("trust-80x24").replace("auto · Gemini 4 Hydrogen · xhigh", "a · auto · Gemini 4 Hydrogen · xhigh"), WORKSPACE.home],
+    ["two status rows", screen("trust-80x24").replace("auto · Gemini 4 Hydrogen · xhigh", "auto · xhigh\nauto · Gemini 4 Hydrogen · xhigh"), WORKSPACE.home],
+    ["a notice above the question", `Update available\n${screen("trust-80x24")}`, WORKSPACE.home],
+  ];
+  for (const [label, text, workspace] of cases) {
+    const { controller, io } = agyLaunch(t, { text, workspace });
+    const result = controller.observeNew(target);
+    assert.equal(result.status, "blocked", label);
+    assert.equal(result.reason, "blocked: unexpected prompt", label);
+    assert.deepEqual(io.sends, [], `${label}: no key`);
+    assert.equal(result.differed.nearest, "antigravity-workspace-trust-1", label);
+  }
+});
+
+test("A3: agy's session screen completes the start with no key: idle, or a turn already running", (t) => {
+  for (const name of ["idle-before-task-80x24", "idle-partial-status-80x24", "idle-cleared-80x24", "working-80x24"]) {
+    const { controller, io } = agyLaunch(t, { text: screen(name) });
+    const result = controller.observeNew(target);
+    assert.equal(result.status, "completed", name);
+    assert.equal(result.reason, "recognized launch boundary", name);
+    assert.deepEqual(result.answers, [], name);
+    assert.deepEqual(io.sends, [], `${name}: no key`);
+    assert.deepEqual(io.audits.map((a) => a.status), ["completed"], name);
+    assert.deepEqual(io.retained, [{ outcome: "completed", recognition: "session-screen" }], name);
+  }
+});
+
+test("A3: an unknown screen ends blocked with no key, once settled; one never settling is an observation timeout", (t) => {
+  for (const [label, text] of [["a draft in the input line", screen("draft-80x24")], ["a synthetic permission dialog", "Requesting permission for: rm -rf build\nRun this command?\n> 1. Yes, run command\n  2. No\n  ↑/↓ Navigate · enter Confirm\n"]]) {
+    const { controller, io } = agyLaunch(t, { text });
+    const result = controller.observeNew(target);
+    assert.equal(result.status, "blocked", label);
+    assert.equal(result.reason, "blocked: unexpected prompt", label);
+    assert.deepEqual(io.sends, [], `${label}: no key`);
+    assert.ok(io.time >= 2000, `${label}: only once it held still for the settle window`);
+  }
+  // The sign-in frame's spinner repaints; held for ever, it never settles.
+  const spinning = (io) => screen("signing-in-80x24").replace("⣷", "⣷⣯⣟⡿"[Math.floor(io.time / 100) % 4]);
+  const { controller, io } = agyLaunch(t, { text: spinning });
+  const result = controller.observeNew(target);
+  assert.equal(result.status, "blocked");
+  assert.equal(result.reason, "blocked: observation timeout");
+  assert.deepEqual(io.sends, []);
+});
+
+test("A3: the sign-in frame, then the trust question, gets exactly one Enter", (t) => {
+  const { controller, io } = agyLaunch(t, { text: (s) => (s.time < 1000 ? screen("signing-in-80x24") : screen("trust-partial-status-80x24")), workspace: WORKSPACE.home });
+  const result = controller.observeNew(target);
+  assert.equal(result.status, "completed");
+  assert.deepEqual(io.sends, ["Enter"]);
+});
+
+test("A3: after the Enter, the question back, a dialog, or an unknown screen blocks with no second key", (t) => {
+  const dialog = "Requesting permission for: ls\nRun this command?\n> 1. Yes, run command\n  2. No\n  ↑/↓ Navigate · enter Confirm\n";
+  for (const [label, afterEnter, reason] of [
+    ["the question again", screen("trust-80x24"), "blocked: repeated or unsupported prompt"],
+    ["a permission dialog", dialog, "blocked: unexpected prompt"],
+    ["a draft", screen("draft-80x24"), "blocked: unexpected prompt"],
+  ]) {
+    const { controller, io } = agyLaunch(t, { text: screen("trust-80x24"), workspace: WORKSPACE.home, afterEnter });
+    const result = controller.observeNew(target);
+    assert.equal(result.status, "blocked", label);
+    assert.equal(result.reason, reason, label);
+    assert.deepEqual(io.sends, ["Enter"], `${label}: one Enter, never a second`);
+  }
+});
+
+test("A3: the recognizers over every capture, and the entry's loader", () => {
+  for (const [name, workspace] of TRUST) {
+    assert.equal(matchAntigravityTrust(screen(name), { workspace })?.id, "antigravity-workspace-trust-1", name);
+    assert.equal(antigravitySessionScreen(screen(name)), null, name);
+  }
+  const sessions = { "idle-after-trust-80x24": "idle", "idle-before-task-80x24": "idle", "idle-partial-status-80x24": "idle", "idle-cleared-80x24": "idle", "working-80x24": "working", "draft-80x24": null, "signing-in-80x24": null };
+  for (const [name, reading] of Object.entries(sessions)) {
+    assert.equal(antigravitySessionScreen(screen(name)), reading, name);
+    assert.equal(matchAntigravityTrust(screen(name), { workspace: WORKSPACE.home }), null, name);
+  }
+  assert.equal(antigravitySessionScreen(screen("working-80x24").replace("> Auto mode: edits & safe commands auto-approved (shift+tab to cycle)", "> half typed draft")), null, "a draft while a turn runs is no working screen");
+  for (const row of ["auto · Gemini 4 Hydrogen · xhigh", "Gemini 4 Hydrogen · xhigh", "accept-edits · Gemini 4.5 Pro (preview) · max"]) assert.equal(isAntigravityStatusRow(row), true, row);
+  for (const row of ["1. Yes", "auto · Gemini? · xhigh", "a · b · c · d", "> Yes", "↑/↓ Navigate · enter Confirm", "", "auto ·  · xhigh"]) assert.equal(isAntigravityStatusRow(row), false, row);
+
+  // Every capture is the file its provenance row hashes.
+  const provenance = JSON.parse(readFileSync(new URL("agy-provenance.json", FIXTURES), "utf8"));
+  for (const [file, row] of Object.entries(provenance)) {
+    const bytes = readFileSync(new URL(file, FIXTURES));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), row.sha256, file);
+    assert.equal(bytes.length, row.bytes, file);
+  }
+  const entry = ANTIGRAVITY_TRUST_ENTRIES[0];
+  assert.ok(Object.isFrozen(entry));
+  for (const [label, broken] of [
+    ["no placeholder", { ...entry, text: entry.text.replace("{workspace}", "/x") }],
+    ["the selection moved", { ...entry, text: entry.text.replace("> Yes, I trust this folder No, exit", "Yes, I trust this folder > No, exit") }],
+    ["selected not the first option", { ...entry, selected: "> No, exit" }],
+    ["no provenance", { ...entry, provenance: [] }],
+  ]) assert.throws(() => validateAntigravityTrustEntries([structuredClone(broken)]), Error, label);
+});
+
+// ---------------------------------------------------------------- A4, A5: a lost session, running
+
+test("A4: a lost antigravity session's resume decision is a fresh start (resume-unproven)", () => {
+  assert.deepEqual(resumeConversation("/nonexistent/home", { instance: "x", harness: "antigravity" }), { harness: "antigravity", reason: FRESH_REASON.RESUME_UNPROVEN });
+  assert.deepEqual(resumeConversation("/nonexistent/home", { instance: "x", harness: "claude", launch: { harness: "antigravity" } }), { harness: "antigravity", reason: FRESH_REASON.RESUME_UNPROVEN });
+});
+
+test("A5: inspect of a tmux pane whose harness process is agy reads running: true", async () => {
+  const spawned = await fx.spawn("dev", { name: "agy-running", harness: "antigravity" });
+  const home = spawned.home;
+  const tmux = { session: "oats-agents", window: "agy-running", socket: join(fx.base, "fixture-tmux.sock") };
+  writeFileSync(join(home, "instance.json"), JSON.stringify({ ...JSON.parse(readFileSync(join(home, "instance.json"), "utf8")), launched: true, tmux }, null, 2) + "\n");
+  const receipt = join(dirname(home), ".oats-retirement", "baselines", `${createHash("sha256").update(home).digest("hex")}.json`);
+  writeFileSync(receipt, JSON.stringify({ ...JSON.parse(readFileSync(receipt, "utf8")), runtime: { launched: true, tmux } }, null, 2) + "\n", { mode: 0o600 });
+  const PANE_PID = "4242";
+  for (const [label, command, ps] of [
+    ["tmux names agy itself", "agy", `${PANE_PID} 1 agy\n`],
+    ["agy runs under the launch's wrapper shell", "zsh", `${PANE_PID} 1 zsh\n4300 ${PANE_PID} /Users/x/.local/bin/agy\n`],
+  ]) {
+    const io = { exec: (binary) => binary === "ps" ? ps : `%7\t0\t${command}\t${PANE_PID}\t80\t24\n` };
+    const inspected = await fx.inEnv(() => inspectInstanceSession(home, { io }));
+    assert.equal(inspected.present, true, label);
+    assert.equal(inspected.running, true, label);
+  }
+});
