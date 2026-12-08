@@ -273,22 +273,26 @@ test("A3: agy paints the question's status row in stages: the question is answer
   assert.ok(io.time >= 2000, "the Enter waited for the settle window");
 });
 
-test("A3: a question that leaves and comes back waits the whole settle window again before its Enter", (t) => {
-  // The question, then the same question with the selection moved to No (a person pressing down,
-  // then up), then the question again: the 2 s count from its return.
-  const question = screen("trust-80x24");
-  const onNo = question.replace("> Yes, I trust this folder", "  Yes, I trust this folder").replace("  No, exit", "> No, exit");
-  assert.notEqual(onNo, question);
-  let backAt;
-  const { controller, io } = agyLaunch(t, { text: (s) => { if (s.time < 1900) return question; if (s.time < 2000) return onNo; backAt ??= s.time; return question; }, workspace: WORKSPACE.home });
-  const sendAt = [];
-  const send = io.send;
-  io.send = function (tgt, key) { sendAt.push(this.time); return send.call(this, tgt, key); };
-  const result = controller.observeNew(target);
-  assert.equal(result.status, "completed", result.reason);
-  assert.deepEqual(io.sends, ["Enter"]);
-  assert.ok(sendAt[0] - backAt >= 2000, `the Enter waited 2 s after the question came back (back at ${backAt}, Enter at ${sendAt[0]})`);
-});
+// The question, then for 100 ms another screen (the selection moved to No, a person pressing down,
+// then up) or a blank capture, then the question again: the 2 s count from its return.
+const question80 = screen("trust-80x24");
+for (const [label, between] of [
+  ["the selection on No", question80.replace("> Yes, I trust this folder", "  Yes, I trust this folder").replace("  No, exit", "> No, exit")],
+  ["a blank capture", "   \n"],
+]) {
+  test(`A3: a question that leaves (${label}) and comes back waits the whole settle window again before its Enter`, (t) => {
+    assert.notEqual(between, question80);
+    let backAt;
+    const { controller, io } = agyLaunch(t, { text: (s) => { if (s.time < 1900) return question80; if (s.time < 2000) return between; backAt ??= s.time; return question80; }, workspace: WORKSPACE.home });
+    const sendAt = [];
+    const send = io.send;
+    io.send = function (tgt, key) { sendAt.push(this.time); return send.call(this, tgt, key); };
+    const result = controller.observeNew(target);
+    assert.equal(result.status, "completed", result.reason);
+    assert.deepEqual(io.sends, ["Enter"]);
+    assert.ok(sendAt[0] - backAt >= 2000, `the Enter waited 2 s after the question came back (back at ${backAt}, Enter at ${sendAt[0]})`);
+  });
+}
 
 test("A3: a trust question that never holds still gets no key, and the start ends at the bound", (t) => {
   let polls = 0;
