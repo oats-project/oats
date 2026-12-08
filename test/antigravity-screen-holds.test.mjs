@@ -217,6 +217,8 @@ test("just before the Enter, the input box holding the text alone or agy's place
     const r = fy.run(text, idle, file);
     assert.deepEqual([r.status, r.envelope.error.code, r.envelope.error.details], [1, "E_SESSION_PROMPT_OPEN", { screen: word, unsubmitted: true }], label);
     assert.deepEqual(fy.seen(), ["read", "paste", "read"], `${label}: no Enter`);
+    // The advice fits the cause: only a dialog's words are answered, or may be quoted ones.
+    for (const advice of ["answer the dialog", "a dialog's words are quoted"]) assert.equal(r.envelope.error.message.includes(advice), word === "dialog", `${label}: ${advice}`);
   }
 });
 
