@@ -33,6 +33,19 @@
   own `oats-local.yaml` or with `--harness`. An older Desktop shows the raw
   value `antigravity`.
 
+- **Nothing holds a message back from an `agy` dialog or a person's draft.**
+  The screen refusal of `oats session input`, the `idle` / `working` /
+  `blocked` inspect states, `wakeHold: on-screen` and the readiness warning
+  for an unrecognized screen are planned for a later release. Until then an
+  `agy` home's inspect state is `unknown`, and the host wake broker types
+  mail and chat whenever its session runs:
+  - a message that arrives while `agy` shows a dialog answers it, since the
+    paste's Enter takes the preselected Yes ("1. Yes, run command"): a
+    permission is granted that nobody read. With `--yolo` there are no
+    permission dialogs;
+  - a message that arrives while a person types in the pane is appended to
+    the draft and submitted with it.
+
 ## Added
 
 - **The Antigravity CLI as a harness, `antigravity`** (#2158). Google's
@@ -43,6 +56,8 @@
   schedule's and a trigger's `harness`; a server-routed start; and `oats
   version --json` `harnesses`. `agy` is looked up on PATH as every harness's
   executable is, and a missing one is `E_HARNESS_UNAVAILABLE` naming it. The
+  executable isn't installed by OATS: install `agy` with Google's installer and
+  sign it in on each machine that spawns it. The
   launch, in the home, is `agy [--model <id>] [--dangerously-skip-permissions]
   -i <task prompt>`: `agy` reads the home's `AGENTS.md` and `.agents/skills`
   itself, its own model ids pass bare (another provider's `provider/id` passes
@@ -59,12 +74,15 @@
   `activity` stays `null`, as for Codex. A suggested name (`oats instance
   suggest-name`, `--suggest-name`) comes from Claude Code's naming call, run
   with this machine's Claude launch (`naming.harness` `claude`); `agy` is never
-  run to name, and with no usable claude the name is numbered. The answer's record,
+  run to name, and with no usable claude the name is numbered. Spawn an
+  unattended agent with `--yolo`: in `agy`'s default mode it stops at every
+  permission dialog, and its auto mode blocks the network, so `aw` messaging
+  fails there. Yolo doesn't skip the trust question; OATS answers it the same
+  way. The answer's record,
   `launchPrompts.answers[].class`, takes a new value,
   `antigravityWorkspaceTrust`, beside `awebDevelopmentChannel`; the private
   launch evidence takes the pair `completed` / `session-screen`. What every
   Antigravity home shares (the user's sign-in, settings and trust list,
   skills, history and self-updating binary) and what this does not cover
-  (input typed into an `agy` pane, which reads no screen yet; whether yolo
-  skips the trust question, not checked; transcript capture) are in
+  (transcript capture, and the screen holds under Upgrade above) are in
   [the Antigravity CLI](../souls-and-instances.md#the-antigravity-cli-antigravity).

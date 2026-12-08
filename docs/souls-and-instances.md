@@ -314,8 +314,9 @@ directory is found first.
 
 `--harness antigravity` (0.70.9) runs Google's Antigravity CLI, whose
 executable is `agy`, looked up on PATH as every harness's executable is (a
-launch configuration's `executable` can name another). The launch, in the
-home:
+launch configuration's `executable` can name another). OATS doesn't install
+`agy`: install it with Google's installer and sign it in once on each machine
+that spawns it. The launch, in the home:
 
 ```text
 agy [--model <id>] [--dangerously-skip-permissions] -i 'Read TASK.md in this directory first: it is your briefing and your task.'
@@ -330,8 +331,12 @@ agy [--model <id>] [--dangerously-skip-permissions] -i 'Read TASK.md in this dir
   `openai/…` one) passes no `--model`, and `agy` uses the account's default.
   An explicit `--model` with none is refused (`E_MODEL_UNKNOWN`).
 - **Yolo** (`--yolo`, only on that explicit opt-in) is
-  `--dangerously-skip-permissions`. Whether it skips the trust question below
-  has not been checked; the trust question's handling is the same either way.
+  `--dangerously-skip-permissions`. It does not skip the trust question below
+  (`agy` 1.5.26): the question is asked and answered the same way. Yolo is
+  the mode for an unattended agent that takes messages: in `agy`'s default
+  mode it stops at every permission dialog, and a message typed in while one
+  is open approves it (below); its auto mode blocks the network, so `aw`
+  can't send or receive.
 - **The task** is `-i`, the file named, never its text.
 - **Its trust question.** `agy` asks `Do you trust the contents of this
   project?` once for each exact directory, so every new home asks. The kernel
@@ -376,11 +381,21 @@ exists.
 
 **Not covered:**
 
-- **Typing into the pane.** `oats session input` does not yet read `agy`'s
-  screen before it types, and the host wake broker types a chat into an
-  `agy` home mid-turn: it defers only mail on `working`, and `agy` queues a
-  line typed mid-turn and runs it as the next prompt. A person's draft or an
-  open dialog in an `agy` pane is not yet protected from such input. Any
+- **Typing into the pane: nothing holds a message back from an open dialog
+  or a person's draft.** `oats session input` does not read `agy`'s screen
+  before it types, and an `agy` home's `oats session inspect` state is
+  `unknown`, so the host wake broker types mail and chat whenever the session
+  runs, mid-turn included (`agy` queues a line typed mid-turn and runs it as
+  the next prompt). Two consequences:
+  - a message that arrives while `agy` shows a dialog answers it: the paste
+    and its Enter land on the dialog, whose preselected answer is Yes ("1.
+    Yes, run command"), so a permission is granted that nobody read. With
+    `--yolo` there are no permission dialogs;
+  - a message that arrives while a person is typing in the pane lands in the
+    draft: it is appended to the typed text and the Enter submits both as
+    one prompt.
+
+  Holding delivery on these screens is planned for a later release. Any
   other tool that types into the pane is never covered.
 - **Screen reading is versioned evidence:** the trust question and the
   session screens are recorded from `agy` 1.5.26. A new `agy` that repaints
@@ -393,9 +408,10 @@ exists.
 - **Transcripts** are `agy`'s own, under the user's `~/.gemini`: an `agy`
   launch records no native start, and transcript capture finds none of them.
 - **Permission prompts and auto mode:** in `agy`'s default mode an unattended
-  agent stops at every permission dialog until a person answers. Its auto
-  mode runs commands in its own sandbox instead (network blocked). Which mode
-  a home runs in is the person's `agy` setting, not OATS's.
+  agent stops at every permission dialog until a person answers (or a message
+  answers it, above). Its auto mode runs commands in its own sandbox instead
+  (network blocked). Without `--yolo`, which mode a home runs in is the
+  person's `agy` setting, not OATS's.
 
 A soul or a configuration naming `antigravity` needs 0.70.9 or later on every
 machine that spawns it; an older kernel refuses it before it creates anything

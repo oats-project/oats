@@ -1,8 +1,10 @@
 # The Antigravity CLI as a harness: `antigravity`
 
-**Status:** proposed. The contract part (sections 1 to 3) waits on both maintainers' sides. The
-name, the launch, the trust question at launch and the docs (sections 1, 3 and 4) are implemented;
-section 2's proposal is not. This is a patch-release exception to the freeze on this repository
+**Status:** sections 1, 3, 4 and 5 ship in 0.70.9: the name, the trust question at launch, the
+launch with its naming, and the Desktop. Section 2's proposal is **not in 0.70.9**: on the project
+owner's direct word the release goes out without waiting for the other side's answer on the
+contract additions, and section 2 follows in a later release (what that leaves open: section 6).
+This is a patch-release exception to the freeze on this repository
 ([hold oats-project/oats#2152](https://github.com/oats-project/oats/issues/2152)), on the project
 owner's direct word: this harness and nothing else.
 
@@ -71,7 +73,12 @@ Today the host wake broker defers only mail on `working`: a chat, a waiting send
 typed into an `agy` pane mid-turn, and `agy` queues a line typed mid-turn and runs it as the next
 prompt.
 
-**The proposal** (contract):
+**Not in 0.70.9.** Until the proposal below ships, an `agy` home's inspect state is `unknown`, so
+the broker types mail as well as chat whenever the session runs. A message that arrives while a
+dialog is open answers it with the preselected Yes; one that arrives on a person's draft is
+appended to it and submitted with it. `--yolo` removes the permission dialogs.
+
+**The proposal** (contract, for a later release):
 
 1. **`oats session input` refuses over an Antigravity dialog or draft.** For a home whose harness is
    `antigravity`, the kernel captures the pane's visible screen under the input's existing
@@ -128,9 +135,9 @@ development-channel confirmation). The screen carries the path, which `agy` wrap
 character, and a status row it paints in stages (mode · model · effort), so the match is the
 recorded dialog with all whitespace removed, plus at most one status row: the entry's enumerated
 tolerance (`lib/launch-prompt-fixtures/README.md`). `agy` then writes its own entry. **The kernel
-never edits that file.** Whether `--dangerously-skip-permissions` (yolo) skips the question was not
-checked: the sessions that built and verified this refuse a yolo launch of `agy`. The exact match
-holds either way.
+never edits that file.** `--dangerously-skip-permissions` (yolo) does not skip the question: a
+yolo spawn in a live deployment (`agy` 1.5.26) was asked it and the controller answered it, the
+same way as without yolo.
 
 The question doesn't hold the first turn back: `agy` runs the `-i` prompt behind it, and the
 answer to the task's first prompt was already on screen when the Enter landed in the recordings.
@@ -182,6 +189,10 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
 
 ## 6. Not covered (the honest list)
 
+- **Section 2 is not in 0.70.9.** Nothing holds a message back from an open `agy` dialog or a
+  person's draft: a message answers the dialog with its preselected Yes, or is appended to the
+  draft and submitted with it. The items below about the screen read apply once section 2 ships.
+
 - **The inspect-to-input window.** A key a person presses between the screen read and the paste is
   not seen. The read is done under the input's own serialization, immediately before the paste, so
   the window is milliseconds, but it is not zero.
@@ -198,8 +209,9 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
   delivery, not the roster.
 - **Transcripts:** `agy` keeps them under the user's `~/.gemini`; OATS records no native start for
   an `agy` launch, and transcript capture finds none.
-- **Yolo and the trust question:** whether `--dangerously-skip-permissions` skips the question was
-  not checked (section 3).
+- **Yolo** is the mode for an unattended agent that takes messages: the default mode stops at every
+  permission dialog, which a message would answer while section 2 is not built, and auto mode
+  blocks the network `aw` needs. It does not skip the trust question (section 3).
 - **Permission prompts and auto mode:** in `agy`'s default mode an unattended agent stops at every
   permission dialog until a person answers. Its auto mode runs commands in its own sandbox instead
   (network blocked). Which mode a home runs in is the person's `agy` setting, not OATS's.
