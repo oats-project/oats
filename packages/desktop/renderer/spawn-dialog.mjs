@@ -51,6 +51,7 @@ const ADD_MACHINE = '+add-machine';
 export const PREVIEW_BUSY_RETRY_MS = 400;
 const BUSY_RETRIES = 75;
 import { HARNESS_NAMES as RUNTIME_NAMES } from '../../client/harness-names.mjs';
+import { harnessTakenHere } from './harness-options.mjs';
 export { RUNTIME_NAMES };
 const PURPOSE = /^[a-z0-9][a-z0-9-]*$/i;
 /** The kernel's name refusals: said next to the Name field, not only in the footer. */
@@ -1499,7 +1500,9 @@ export function createSpawnDialog(modal, { ctx, soul, agents, workspace, cli, in
    * is what runs. Answers as ask() does. */
   async function askHere(text) {
     const ws = suggestDeployment(), harness = runtime.value || remoteSoulHarness();
-    const choice = SUGGEST_HARNESSES.includes(harness) ? harness : undefined, chosenModel = !nativeModel && model.value.trim();
+    // The host's default may be a harness this machine's kernel doesn't take (an added one it doesn't list): then the
+    // kernel's default names it, as for any harness it can't be asked with.
+    const choice = SUGGEST_HARNESSES.includes(harness) && harnessTakenHere(cli(), harness) ? harness : undefined, chosenModel = !nativeModel && model.value.trim();
     const request = { action: 'suggest-name', soul: soul.name, task: text, ...(choice ? { harness: choice } : {}), ...(choice === 'pi' && chosenModel ? { model: chosenModel } : {}) };
     try {
       const response = await postJson(ctx, `/api/workspace-spawn-preview?ws=${encodeURIComponent(ws)}`, request);

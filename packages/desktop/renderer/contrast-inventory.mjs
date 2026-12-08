@@ -12,7 +12,7 @@
    consumers follow. */
 
 export const SOUL_TONES = Object.freeze(["sand", "sage", "slate", "mauve", "clay", "olive"]);
-export const RUNTIMES = Object.freeze(["claude", "pi", "codex", "unknown"]);
+export const RUNTIMES = Object.freeze(["claude", "pi", "codex", "antigravity", "unknown"]);
 /** The 16 terminal colours, in xterm's slot order (0–15). */
 export const ANSI_TOKENS = Object.freeze([
   "ansi-black", "ansi-red", "ansi-green", "ansi-yellow", "ansi-blue", "ansi-magenta", "ansi-cyan", "ansi-white",

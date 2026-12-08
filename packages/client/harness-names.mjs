@@ -4,9 +4,10 @@
  * (a payload carries one; the new name wins), and what the Desktop WRITES to a
  * kernel (flags, definition keys) follows the feature. Drop the old spellings
  * when the accepted range no longer includes a kernel without `harness`. */
-export const HARNESSES = Object.freeze(['pi', 'claude', 'codex']);
-/** Each harness as people read it. */
-export const HARNESS_NAMES = Object.freeze({ pi: 'Pi', claude: 'Claude Code', codex: 'Codex' });
+export const HARNESSES = Object.freeze(['pi', 'claude', 'codex', 'antigravity']);
+/** Each harness as people read it. `antigravity` (the Antigravity CLI, `agy`) is offered only where the
+ * kernel's own list names it (`harnessList`; renderer/harness-options.mjs for the Desktop's fixed forms). */
+export const HARNESS_NAMES = Object.freeze({ pi: 'Pi', claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity' });
 
 export const harnessFeature = cli => Array.isArray(cli?.features) && cli.features.includes('harness');
 /** The spawn/session/launch-config flag for this kernel. */

@@ -110,6 +110,9 @@ test("the shared inventory holds token names only, covers the 16 ANSI colours, a
   for (const [fg, bg] of [...pairs, ...GRAPHIC_PAIRS, ...PAINTED_OVER]) { assert.match(fg, /^[a-z0-9-]+$/); assert.match(bg, /^[a-z0-9-]+$/); }
   assert.equal(new Set(pairs.map(pair => pair.join(" on "))).size, pairs.length, "no pair twice");
   assert.equal(ansi.length, 16);
+  // Every harness this Desktop draws a mark for has its pair, held in every palette below (antigravity included).
+  assert.deepEqual(runtimes, ["claude", "pi", "codex", "antigravity", "unknown"]);
+  for (const name of runtimes) assert.ok(pairs.some(([fg, bg]) => fg === `runtime-${name}-fg` && bg === `runtime-${name}-bg`), `runtime-${name} is held`);
   for (const token of ansi) assert.ok(pairs.some(([fg, bg]) => fg === token && bg === "term-bg"), `--${token} is held on --term-bg`);
   // Slice 3d: the sidebar's own ground (--sidebar) under the lines and the instance dots.
   assert.deepEqual(GRAPHIC_PAIRS, [["graph-edge", "bg"], ["graph-edge", "surface"], ["graph-edge", "surface-2"], ["tree-link", "sidebar"], ["tree-link", "surface"], ["tree-link", "surface-2"], ["tree-link", "sel"], ["tree-stroke", "sidebar"], ["tree-stroke", "surface"], ["tree-stroke", "surface-2"], ["tree-stroke", "sel"], ["muted", "surface"], ["muted", "surface-2"], ["term-sel", "term-bg"], ["accent", "surface"], ["danger", "sel"],

@@ -81,6 +81,17 @@ test("the spawn schedule form offers tmux as its only session backend, even from
   }
 });
 
+test("the spawn schedule form offers antigravity only when the kernel lists it, after the harnesses it always offered", async () => {
+  for (const [harnesses, added] of [[["pi", "claude", "codex"], []], [undefined, []], [["pi", "claude", "codex", "antigravity"], ["antigravity"]]]) {
+    const s = setup({ cliFacts: { harnesses } });
+    try {
+      await tick(); s.el.querySelector(".schedule-new").click();
+      const select = s.el.querySelector("form").elements.harness;
+      assert.deepEqual([...select.options].map(o => o.value), ["", "pi", "claude", "codex", ...added], String(harnesses));
+    } finally { s.cleanup(); }
+  }
+});
+
 test("wake form saves exact home/message and explicit refresh preserves unsaved input", async () => {
   const s = setup();
   try {

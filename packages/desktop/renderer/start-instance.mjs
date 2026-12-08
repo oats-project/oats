@@ -3,6 +3,8 @@ import { apiJson, postJson, instanceApiPath, currentWorkspace, workspaceGenerati
 import { instanceId } from "../../client/instance-tree.mjs";
 import { waitForInstanceInPanel } from "./views/spawn.mjs";
 import { launchConfigFields } from "./launch-config-fields.mjs";
+import { syncAddedHarnesses } from "./harness-options.mjs";
+import { cliStatus } from "./views/cli-status.mjs";
 import { captureFocusReturn } from "./focus-return.mjs";
 // The gate alone: session-start.mjs runs the CLI and loads Node builtins, which this page cannot (inventory.test.mjs).
 import { startGate } from "../../client/start-gate.mjs";
@@ -82,6 +84,7 @@ export function createInstanceStarter(doc, ctx, { waitForReady = waitForInstance
     let closed = false, starting = false, started = false, live = false, canStart = false, refreshGeneration = 0, hasLaunchConfig = false, hasLaunchConfigDefault = false, configsLoaded = false;
     const owns = () => !closed && ws === currentWorkspace() && generation === workspaceGeneration();
     const runtime = modal.querySelector(".start-runtime"), yolo = modal.querySelector(".start-yolo");
+    syncAddedHarnesses(runtime, cliStatus()); // a newer harness (antigravity) only where the kernel lists it
     let chosenConfig, modelRequest = 0;
     const updateModelHelp = () => {
       const effectiveHarness = harnessOf(chosenConfig) || runtime.value || instance.harness || "pi";

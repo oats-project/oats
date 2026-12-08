@@ -48,3 +48,20 @@ harness the instance reports, and nothing more.
 OpenAI's terms forbid designing a similar logo, so this drawing must stay clearly distinct
 from the official mark: nothing knot-like, hexagonal or interlaced. A change to it keeps it
 that way.
+
+## Antigravity: OATS's own drawing
+
+The Antigravity mark (a small ring floating well clear of a wide ground line: lift-off,
+round-capped strokes on a deep teal tile) is OATS's own original drawing, hand-authored in a `0 0 24 24` viewBox
+on 2026-12-08. It is **not** Google's Antigravity logo. It is not traced, copied or derived
+from that logo, and it uses none of Google's colours: its tile is OATS's own
+`--runtime-antigravity-bg`, the same in every theme. OATS is not affiliated with or endorsed
+by Google. "Antigravity" names the harness the instance reports (the Antigravity CLI,
+`agy`), and nothing more.
+
+Google's mark is a filled arch, an "A" with no crossbar, in a multicolour gradient (seen in
+the lobe-icons copy,
+https://raw.githubusercontent.com/lobehub/lobe-icons/refs/heads/master/packages/static-png/light/antigravity-color.png,
+read 2026-12-08). This drawing must stay clearly distinct from it: nothing arch-, chevron- or
+"A"-shaped (an upward chevron was considered and rejected for that reason), and none of
+Google's colours. A change to it keeps it that way.

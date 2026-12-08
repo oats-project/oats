@@ -19,7 +19,7 @@
  *   POST /api/capabilities?ws=<id>  { action: inspect|run, selector, … } → `oats inspect` / provider operations (server/capabilities.mjs);
  *                                   { action: show|file, capability, path? } → `oats capabilities show` for one held catalog row
  *                                   (server/capability-show.mjs; local only; errors 409/400 { error, code })
- *   POST /api/models                { harness: pi|claude|codex } → advisory model catalog for the spawn modal
+ *   POST /api/models                { harness: pi|claude|codex|antigravity } → advisory model catalog for the spawn modal
  *   GET  /api/cli                   CLI discovery status (bin, version, required range, tried, probePath/pathSource/pathError, reader)
  *   POST /api/cli/reprobe           re-run discovery; body {} or empty (anything else 400 E_BAD_ARGS). The chosen
  *                                   binary is the --cli-choice file's, written by main after its own file dialog
@@ -291,9 +291,9 @@ function piModelCatalogOnce() {
 async function modelsData(harness) {
   const cached = modelsCache.get(harness);
   if (cached && Date.now() - cached.at < MODELS_TTL_MS) return cached.models;
-  // Codex has its own configured providers; Pi's catalog is not authoritative.
+  // Codex and Antigravity (`agy models`) have their own models; Pi's catalog is not authoritative.
   // The model field accepts an explicit id or an empty value for native defaults.
-  if (harness === "codex") return [];
+  if (harness === "codex" || harness === "antigravity") return [];
   const catalog = await piModelCatalogOnce();
   const models = harness === "pi"
     ? catalog.map((id) => ({ id, label: id }))
@@ -1631,7 +1631,7 @@ const server = createServer(async (req, res) => {
       const refused = heldBack(path);
       if (refused) return refuseHeld(res, refused);
       const harness = typeof body.harness === "string" && body.harness ? body.harness : "pi";
-      if (!HARNESSES.includes(harness)) return send(res, 400, { error: `unknown harness "${harness}" (pi|claude|codex)` });
+      if (!HARNESSES.includes(harness)) return send(res, 400, { error: `unknown harness "${harness}" (${HARNESSES.join("|")})` });
       return send(res, 200, { harness, models: await modelsData(harness) });
     }
     if (req.method === "GET" && path === "/api/team-members") {

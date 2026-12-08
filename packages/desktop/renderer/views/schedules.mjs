@@ -11,6 +11,7 @@ import { isShown } from "../focus-regions.mjs";
 import { apiJson, postJson, workspaceGeneration, wsQuery, onWorkspaceChange, currentWorkspace } from "./common.mjs";
 import { wakeScheduleFields } from "../wake-schedule-fields.mjs";
 import { scheduleDraft, descriptionValid, DESCRIPTION_MAX } from "../schedule-read-data.mjs";
+import { syncAddedHarnesses } from "../harness-options.mjs";
 import { localScheduleDefinition, runState, fullModeRefusal } from "../automation-rows.mjs";
 import { sessionBackendNames, sessionProviderNames, listedBackends, fullModeOnly } from "../../../client/session-backends.mjs";
 import { sessionProvider, sessionProviderName } from "../../../client/instance-presentation.mjs";
@@ -288,6 +289,8 @@ export function createSchedulesView(el, ctx, { cli = cliStatus, subscribeCli = o
     // stored value shows from the start; the soul's providers join them once read (loadBackends).
     setProviders(pending ? [job.backend] : []); providersOf = null;
     setNote(".schedule-backend-note", ""); setNote(".schedule-home-note", "");
+    // A newer harness (antigravity) is offered where the kernel lists it, or kept where the edited schedule names it.
+    syncAddedHarnesses(field("harness"), cli(), job?.harness);
     for (const name of ["harness", "model", "backend"]) field(name).value = job?.[name] || "";
     field("yolo").value = job?.yolo === undefined ? "" : String(job.yolo);
     baseline = Object.fromEntries([...form.elements].filter(f => f.name).map(f => [f.name, f.value]));
