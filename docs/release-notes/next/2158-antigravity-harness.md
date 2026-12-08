@@ -38,12 +38,14 @@
   The screen refusal of `oats session input`, the `idle` / `working` /
   `blocked` inspect states, `wakeHold: on-screen` and the readiness warning
   for an unrecognized screen are planned for a later release. Until then an
-  `agy` tmux home's inspect state is `unknown` and it has no claims, so the
+  `agy` tmux home's inspect state is `unknown` and nothing writes a
+  `permission` or `question` claim for it, so the
   host wake broker types mail and chat, and a scheduled wake is typed,
   whenever its session runs:
-  - a message or a wake that arrives while `agy` shows a dialog answers it, since the
-    paste's Enter takes the preselected Yes ("1. Yes, run command"): a
-    permission is granted that nobody read. With `--yolo` there are no
+  - a message or a wake that arrives while `agy` shows a dialog can answer
+    it: the paste's Enter confirms the selected option, preselected Yes ("1.
+    Yes, run command") unless the pasted text moved the selection, so a
+    permission can be granted that nobody read. With `--yolo` there are no
     permission dialogs;
   - a message or a wake that arrives while a person types in the pane is
     appended to the draft and submitted with it.

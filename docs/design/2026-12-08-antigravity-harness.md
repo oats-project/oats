@@ -69,12 +69,12 @@ So no hook-built claim can cover this harness's dialogs, and this change install
 | footer `esc to cancel` with no dialog | a turn is running; typed input is queued and runs as the next prompt |
 | empty input line and `? for shortcuts` | idle |
 
-**Not in 0.70.9.** The host wake broker defers only mail, and only on `working`, which an `agy`
-tmux home never reads (it inspects `unknown`); a scheduled wake holds only on a claim, which an
-`agy` home never has. So until the proposal below ships, mail, chat and scheduled wakes alike are
+**Not in 0.70.9.** The host wake broker holds messages back only on states an `agy` tmux home
+never reads (it inspects `unknown`), and a scheduled wake holds only on a `permission` or
+`question` claim, which nothing writes for an `agy` home (no hook reports its dialogs). So until the proposal below ships, mail, chat and scheduled wakes alike are
 typed whenever the session runs, mid-turn included, and `agy` queues a line typed mid-turn and runs
-it as the next prompt. A message or wake that arrives while a dialog is open answers it with the
-preselected Yes; one that arrives on a person's draft is appended to it and submitted with it.
+it as the next prompt. A message or wake that arrives while a dialog is open can answer it: its Enter
+confirms the selected option, preselected Yes unless the pasted text moved the selection; one that arrives on a person's draft is appended to it and submitted with it.
 `--yolo` removes the permission dialogs.
 
 **The proposal** (contract, for a later release):
@@ -189,7 +189,7 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
 ## 6. Not covered (the honest list)
 
 - **Section 2 is not in 0.70.9.** Nothing holds a message or a scheduled wake back from an open
-  `agy` dialog or a person's draft: it answers the dialog with its preselected Yes, or is appended to the
+  `agy` dialog or a person's draft: it can answer the dialog (preselected Yes), or is appended to the
   draft and submitted with it. The items below about the screen read apply once section 2 ships.
 
 - **The inspect-to-input window.** A key a person presses between the screen read and the paste is
