@@ -110,7 +110,10 @@ Antigravity CLI requires permission to read, edit, and execute files here.
 
 `lib/antigravity-screen.mjs` loads and validates it, and the launch-prompt
 controller (`antigravityTrustScreens` in `lib/launch-prompts.mjs`) sends its one
-Enter only while the screen IS the entry for the home being started.
+Enter only while the screen IS the entry for the home being started, and only
+once that screen has held the same bytes for the settle window (2 s): `agy`
+paints the status row in stages, and the controller re-reads the screen, which
+must not have changed, just before the Enter.
 
 ## The match, and its enumerated tolerance
 

@@ -263,6 +263,25 @@ test("A3: the recognizers over every capture, and the entry's loader", () => {
   ]) assert.throws(() => validateAntigravityTrustEntries([structuredClone(broken)]), Error, label);
 });
 
+test("A3: agy paints the question's status row in stages: the question is answered once it has held still, so a repaint never blocks the start", (t) => {
+  // Recorded order (agy-provenance.json): the question with no status row, then with it.
+  let polls = 0;
+  const { controller, io } = agyLaunch(t, { text: () => (polls++ === 0 ? screen("trust-no-status-120x40") : screen("trust-120x40")), workspace: WORKSPACE.wide });
+  const result = controller.observeNew(target);
+  assert.equal(result.status, "completed", result.reason);
+  assert.deepEqual(io.sends, ["Enter"]);
+  assert.ok(io.time >= 2000, "the Enter waited for the settle window");
+});
+
+test("A3: a trust question that never holds still gets no key, and the start ends at the bound", (t) => {
+  let polls = 0;
+  const { controller, io } = agyLaunch(t, { text: () => (polls++ % 2 ? screen("trust-no-status-120x40") : screen("trust-120x40")), workspace: WORKSPACE.wide });
+  const result = controller.observeNew(target);
+  assert.equal(result.status, "blocked");
+  assert.match(result.reason, /observation timeout/);
+  assert.deepEqual(io.sends, []);
+});
+
 // agy names the directory tmux started it in, as tmux gave it (its $PWD), not its real path: a
 // start through a symlink shows the link (trust-symlink-120x40), and a home under $HOME is shown
 // whole, never as ~ (trust-under-home-120x40). The controller is given that same path.

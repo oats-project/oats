@@ -1309,7 +1309,9 @@ captures nothing.
 engages the same controller, over `agy`'s screens
 ([the agy entry](../lib/launch-prompt-fixtures/README.md#agys-workspace-trust-question)):
 its workspace-trust question for this home is the one screen answered, once,
-with one Enter, recorded with `class: "antigravityWorkspaceTrust"` (Claude's
+with one Enter, and only once that screen has held the same bytes for 2 s
+(`agy` paints its status row in stages; a question that never holds still gets
+no key and ends at the bound), recorded with `class: "antigravityWorkspaceTrust"` (Claude's
 answers carry `awebDevelopmentChannel`). Before any Enter, `agy`'s session
 screen (idle, or a turn running) ends the start `completed`, reason
 `recognized launch boundary`, with no key and no answers. After the Enter, that
