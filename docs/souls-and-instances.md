@@ -335,7 +335,7 @@ agy [--model <id>] [--dangerously-skip-permissions] -i 'Read TASK.md in this dir
   (`agy` 1.5.26): the question is asked and answered the same way. Yolo is
   the mode for an unattended agent that takes messages: in `agy`'s default
   mode it stops at every permission dialog, and a message typed in while one
-  is open approves it (below); its auto mode blocks the network, so `aw`
+  is open can approve it (below); its auto mode blocks the network, so `aw`
   can't send or receive.
 - **The task** is `-i`, the file named, never its text.
 - **Its trust question.** `agy` asks `Do you trust the contents of this
@@ -384,8 +384,8 @@ exists.
 - **Typing into the pane: nothing holds a message or a wake back from an
   open dialog or a person's draft.** `oats session input` does not read
   `agy`'s screen before it types, and an `agy` tmux home's `oats session
-  inspect` state is `unknown` and nothing writes a `permission` or
-  `question` claim for it (no hook reports its dialogs), so the host wake broker
+  inspect` state is `unknown` and no hook writes a `permission` or
+  `question` claim for it (nothing reports its dialogs), so the host wake broker
   types mail and chat, and a scheduled wake is typed, whenever the session
   runs, mid-turn included (`agy` queues a line typed mid-turn and runs it as
   the next prompt). Two consequences:
@@ -397,6 +397,11 @@ exists.
   - a message or a wake that arrives while a person is typing in the pane
     lands in the draft: it is appended to the typed text and the Enter submits both as
     one prompt.
+
+  A claim set by hand (`oats instance waiting set --reason permission|question
+  --home <home>`) holds as on any tmux home: `permission` refuses every
+  input, the broker's included, and `question` holds a scheduled wake; nothing
+  sets or clears one from the screen.
 
   Holding delivery on these screens is planned for a later release. Any
   other tool that types into the pane is never covered.

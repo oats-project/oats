@@ -71,11 +71,13 @@ So no hook-built claim can cover this harness's dialogs, and this change install
 
 **Not in 0.70.9.** The host wake broker holds messages back only on states an `agy` tmux home
 never reads (it inspects `unknown`), and a scheduled wake holds only on a `permission` or
-`question` claim, which nothing writes for an `agy` home (no hook reports its dialogs). So until the proposal below ships, mail, chat and scheduled wakes alike are
-typed whenever the session runs, mid-turn included, and `agy` queues a line typed mid-turn and runs
+`question` claim, which no hook writes for an `agy` home (nothing reports its dialogs). So until the
+proposal below ships, mail, chat and scheduled wakes alike are typed whenever the session runs, mid-turn included, and `agy` queues a line typed mid-turn and runs
 it as the next prompt. A message or wake that arrives while a dialog is open can answer it: its Enter
 confirms the selected option, preselected Yes unless the pasted text moved the selection; one that arrives on a person's draft is appended to it and submitted with it.
-`--yolo` removes the permission dialogs.
+`--yolo` removes the permission dialogs. A claim set by hand (`oats instance waiting set`) holds as
+on any tmux home: `permission` refuses every input, the broker's included, and `question` holds a
+scheduled wake; nothing sets or clears one from the screen.
 
 **The proposal** (contract, for a later release):
 
@@ -209,7 +211,7 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
 - **Transcripts:** `agy` keeps them under the user's `~/.gemini`; OATS records no native start for
   an `agy` launch, and transcript capture finds none.
 - **Yolo** is the mode for an unattended agent that takes messages: the default mode stops at every
-  permission dialog, which a message would answer while section 2 is not built, and auto mode
+  permission dialog, which a message can answer while section 2 is not built, and auto mode
   blocks the network `aw` needs. It does not skip the trust question (section 3).
 - **Permission prompts and auto mode:** in `agy`'s default mode an unattended agent stops at every
   permission dialog until a person answers (or a message answers it, above). Its auto mode runs

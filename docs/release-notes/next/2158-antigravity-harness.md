@@ -37,9 +37,10 @@
   person's draft.**
   The screen refusal of `oats session input`, the `idle` / `working` /
   `blocked` inspect states, `wakeHold: on-screen` and the readiness warning
-  for an unrecognized screen are planned for a later release. Until then an
-  `agy` tmux home's inspect state is `unknown` and nothing writes a
-  `permission` or `question` claim for it, so the
+  `antigravity-screen-unrecognized` for a screen read at delivery are planned
+  for a later release. Until then an `agy` tmux home's inspect state is
+  `unknown` and no hook writes a `permission` or `question` claim for it, so
+  the
   host wake broker types mail and chat, and a scheduled wake is typed,
   whenever its session runs:
   - a message or a wake that arrives while `agy` shows a dialog can answer
@@ -49,6 +50,11 @@
     permission dialogs;
   - a message or a wake that arrives while a person types in the pane is
     appended to the draft and submitted with it.
+
+  A claim set by hand (`oats instance waiting set`) holds as on any tmux
+  home: `permission` refuses every input, the broker's included, and
+  `question` holds a scheduled wake; nothing sets or clears one from the
+  screen.
 
 ## Added
 
