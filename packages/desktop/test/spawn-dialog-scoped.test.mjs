@@ -80,9 +80,11 @@ test('the Harness choices are the kernel\'s own list: antigravity only from a ke
   for (const [harnesses, offered] of [[['pi', 'claude', 'codex'], ['Pi', 'Claude Code', 'Codex']],
     [['pi', 'claude', 'codex', 'antigravity'], ['Pi', 'Claude Code', 'Codex', 'Antigravity']]]) {
     const u = mount(t, { layout: 'scoped', cli: { ...PURPOSE_CLI, harnesses: harnessList(probe(harnesses)) } }); await settle();
+    // The first choice is the soul's default (its label names it once the preview has settled); the rest are the list.
     const options = [...u.q('select.fruntime').options];
-    assert.deepEqual(options.map(o => o.textContent), ['Default', ...offered], harnesses.join());
-    assert.deepEqual(options.map(o => o.value), ['', ...harnesses]);
+    assert.match(options[0].textContent, /^Default/); assert.equal(options[0].value, '');
+    assert.deepEqual(options.slice(1).map(o => o.textContent), offered, harnesses.join());
+    assert.deepEqual(options.slice(1).map(o => o.value), harnesses);
   }
 });
 
