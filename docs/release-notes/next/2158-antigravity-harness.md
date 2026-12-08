@@ -56,7 +56,10 @@
   with no key, and any other screen ends it `blocked` with no key and the home
   retained, as for Claude (`E_SPAWN_INCOMPLETE`, readiness `launch-prompt`). A
   lost session starts fresh (`resume-unproven`), and the status row's
-  `activity` stays `null`, as for Codex. The answer's record,
+  `activity` stays `null`, as for Codex. A suggested name (`oats instance
+  suggest-name`, `--suggest-name`) comes from Claude Code's naming call, run
+  with this machine's Claude launch (`naming.harness` `claude`); `agy` is never
+  run to name, and with no usable claude the name is numbered. The answer's record,
   `launchPrompts.answers[].class`, takes a new value,
   `antigravityWorkspaceTrust`, beside `awebDevelopmentChannel`; the private
   launch evidence takes the pair `completed` / `session-screen`. What every

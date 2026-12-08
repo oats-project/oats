@@ -167,6 +167,12 @@ harness's own history. Both are listed in the limits.
 - **No native start is recorded:** `packages/record` knows no transcript location of `agy`'s, so an
   `agy` launch runs without its recorder, and transcript capture finds none of its conversations.
 - **Authentication** is `agy`'s own: the person signs in once, natively. OATS handles no credential.
+- **Naming** (Amendment 2, on the project owner's word): `agy` has no naming call and is never run
+  to name. `oats instance suggest-name` and `--suggest-name` on a spawn's preview and apply name an
+  antigravity instance through Claude Code's naming call (`haiku`), run with this machine's Claude
+  launch (its claude default launch configuration, else plain `claude`), never the antigravity
+  launch's. With no usable claude the name is numbered with that call's own reason; codex keeps
+  `unsupported-harness`.
 
 ## 5. Desktop
 

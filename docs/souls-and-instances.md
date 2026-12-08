@@ -453,9 +453,9 @@ built-in plugins, the host's managed-policy hooks and pi's credential commands
 are the stated exceptions; a claude login through `apiKeyHelper` is not read,
 so that user's name stays numbered (`harness-failed`). The preview then answers for
 `--name <that name>`, de-duplicated the same way; nothing appends the soul's
-role. On claude and pi
-only; any other harness, and any failure of the call, leaves the name numbered
-and says why
+role. On claude and pi, and on antigravity through Claude Code's call (this
+machine's Claude launch; `agy` is never run to name); any other harness, and
+any failure of the call, leaves the name numbered and says why
 ([The suggested name](desktop-cli-api.md#the-suggested-name-feature-spawn-suggest-name)).
 `--background` or `--no-background` says whether the clients list the instance
 under their Background section, over the soul's `background:`; with neither,

@@ -17,6 +17,7 @@ import { ANTIGRAVITY_TRUST_ENTRIES, antigravitySessionScreen, isAntigravityStatu
 import { restartRemote } from "../lib/servers.mjs";
 import { validateTrigger } from "../lib/triggers.mjs";
 import { validateDefinition } from "../lib/schedule.mjs";
+import { NAMING_CALLS, namingPrompt } from "../lib/instance-naming.mjs";
 import YAML from "yaml";
 import { v2Deployment } from "./helpers/v2-deployment.mjs";
 
@@ -315,6 +316,85 @@ process.stdin.on("data", (d) => { fs.appendFileSync("stub-keys.log", JSON.string
   const started = await dfx.inEnv(() => startInstanceSession(home));
   assert.equal(started.launchPrompts.status, "completed", JSON.stringify(started.launchPrompts));
   assert.deepEqual(keysOf(home), ["\r"], "one Enter");
+});
+
+// ---------------------------------------------------------------- Amendment 2: naming through Claude Code
+
+// agy has no naming call: an antigravity instance is named by Claude Code's (NAMING_CALLS.claude), run
+// as this machine launches Claude (its claude default launch configuration, else plain `claude`),
+// never the antigravity launch's, and agy is never run to name.
+function namingFixture(t, { claudeConfig = true } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "oats-agy-naming-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const claude = join(dir, "claude-fake"), agy = join(dir, "agy-trap"), record = join(dir, "record.json"), agyRan = join(dir, "agy-ran");
+  writeFileSync(claude, `#!${process.execPath}
+const fs = require("fs");
+let input = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (d) => { input += d; });
+process.stdin.on("end", () => {
+  fs.writeFileSync(${JSON.stringify(record)}, JSON.stringify({ argv: process.argv.slice(2), stdin: input, mark: process.env.NAMING_MARK ?? null, agyConfig: process.env.AGY_ONLY ?? null }));
+  process.stdout.write("agy-login-fixer\\n");
+});
+`);
+  writeFileSync(agy, `#!/bin/sh\necho ran > ${JSON.stringify(agyRan)}\n`);
+  chmodSync(claude, 0o755);
+  chmodSync(agy, 0o755);
+  const launchConfigs = { agy: { harness: "antigravity", executable: agy, env: { AGY_ONLY: "agy-launch" } } };
+  if (claudeConfig) launchConfigs.claudework = { harness: "claude", executable: claude, env: { NAMING_MARK: "claude-launch" }, default: true };
+  const nfx = v2Deployment({ t, local: { "launch-configs": launchConfigs } });
+  return { nfx, record, agyRan, read: () => JSON.parse(readFileSync(record, "utf8")) };
+}
+const okOf = (r, label) => { assert.equal(r.status, 0, `${label}: ${r.stdout}${r.stderr}`); const j = r.json(); assert.equal(j.ok, true, label); return j.result; };
+// No claude anywhere: no claude configuration, and a PATH with no claude on it (node's own directory
+// can hold one, so only a link to node itself is kept from it).
+function noClaudePath(t) {
+  const dir = mkdtempSync(join(tmpdir(), "oats-agy-noclaude-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  symlinkSync(process.execPath, join(dir, "node"));
+  return `${dir}:/usr/bin:/bin`;
+}
+
+test("N1: suggest-name and a spawn's --suggest-name (preview and apply) of an antigravity instance run Claude's naming call with the claude launch configuration's executable and env", (t) => {
+  const { nfx, read } = namingFixture(t);
+  const viaSuggest = okOf(nfx.cli(["instance", "suggest-name", "--harness", "antigravity", "--task", "Fix the login bug", "--json"]), "suggest-name --harness");
+  assert.equal(viaSuggest.name, "agy-login-fixer");
+  assert.deepEqual({ ...viaSuggest.naming, ms: 0 }, { source: "suggested", ms: 0, harness: "claude", model: "haiku" });
+  assert.deepEqual(read(), { argv: NAMING_CALLS.claude.argv("haiku"), stdin: namingPrompt("Fix the login bug"), mark: "claude-launch", agyConfig: null }, "claude's argv, the claude configuration's env, never the agy launch's");
+  const viaConfig = okOf(nfx.cli(["instance", "suggest-name", "--launch-config", "agy", "--task", "x", "--json"]), "suggest-name --launch-config agy");
+  assert.deepEqual([viaConfig.naming.source, viaConfig.naming.harness, read().mark], ["suggested", "claude", "claude-launch"]);
+  const preview = okOf(nfx.cli(["spawn", "dev", "--preview", "--suggest-name", "--launch-config", "agy", "--task", "Fix the login bug", "--json"]), "spawn preview");
+  assert.equal(preview.instance, "agy-login-fixer");
+  assert.deepEqual({ ...preview.naming, ms: 0 }, { source: "suggested", ms: 0, harness: "claude", model: "haiku" });
+  assert.deepEqual([read().argv, read().mark, read().agyConfig], [NAMING_CALLS.claude.argv("haiku"), "claude-launch", null]);
+  const applied = okOf(nfx.cli(["spawn", "dev", "--suggest-name", "--launch-config", "agy", "--task", "Fix the login bug", "--no-launch", "--json"]), "spawn apply");
+  assert.equal(applied.instance, "agy-login-fixer");
+  assert.equal(applied.naming.harness, "claude");
+  assert.equal(JSON.parse(readFileSync(join(applied.home, "instance.json"), "utf8")).harness, "antigravity", "the instance itself is agy's");
+});
+
+test("N2: naming an antigravity instance never runs agy", (t) => {
+  const { nfx, agyRan } = namingFixture(t);
+  okOf(nfx.cli(["instance", "suggest-name", "--launch-config", "agy", "--task", "x", "--json"]), "suggest-name");
+  okOf(nfx.cli(["spawn", "dev", "--preview", "--suggest-name", "--launch-config", "agy", "--task", "x", "--json"]), "spawn preview");
+  assert.equal(existsSync(agyRan), false, "agy was not run");
+});
+
+test("N3: with no usable claude, an antigravity instance is numbered harness-failed, never unsupported-harness, and agy is not run", (t) => {
+  const { nfx, agyRan } = namingFixture(t, { claudeConfig: false });
+  const env = { PATH: noClaudePath(t) };
+  const suggested = okOf(nfx.cli(["instance", "suggest-name", "--harness", "antigravity", "--task", "x", "--json"], { env }), "suggest-name");
+  assert.equal("name" in suggested, false);
+  assert.deepEqual([suggested.naming.source, suggested.naming.reason], ["numbered", "harness-failed"]);
+  assert.match(suggested.naming.message, /^claude could not be run: claude is not installed on this machine/);
+  const preview = okOf(nfx.cli(["spawn", "dev", "--preview", "--suggest-name", "--launch-config", "agy", "--task", "x", "--json"], { env }), "spawn preview");
+  assert.deepEqual([preview.naming.source, preview.naming.reason], ["numbered", "harness-failed"]);
+  assert.match(preview.naming.message, /^claude could not be run: /);
+  const empty = join(nfx.base, "empty-task.md");
+  writeFileSync(empty, "  \n");
+  const noTask = okOf(nfx.cli(["spawn", "dev", "--preview", "--suggest-name", "--launch-config", "agy", "--task-file", empty, "--json"], { env }), "no task");
+  assert.equal(noTask.naming.reason, "no-task", "no task comes first, as for every harness");
+  assert.equal(existsSync(agyRan), false, "agy was not run");
 });
 
 // ---------------------------------------------------------------- A4, A5: a lost session, running
