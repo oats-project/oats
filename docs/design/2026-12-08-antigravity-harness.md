@@ -69,14 +69,13 @@ So no hook-built claim can cover this harness's dialogs, and this change install
 | footer `esc to cancel` with no dialog | a turn is running; typed input is queued and runs as the next prompt |
 | empty input line and `? for shortcuts` | idle |
 
-Today the host wake broker defers only mail on `working`: a chat, a waiting sender's included, is
-typed into an `agy` pane mid-turn, and `agy` queues a line typed mid-turn and runs it as the next
-prompt.
-
-**Not in 0.70.9.** Until the proposal below ships, an `agy` home's inspect state is `unknown`, so
-the broker types mail as well as chat whenever the session runs. A message that arrives while a
-dialog is open answers it with the preselected Yes; one that arrives on a person's draft is
-appended to it and submitted with it. `--yolo` removes the permission dialogs.
+**Not in 0.70.9.** The host wake broker defers only mail, and only on `working`, which an `agy`
+tmux home never reads (it inspects `unknown`); a scheduled wake holds only on a claim, which an
+`agy` home never has. So until the proposal below ships, mail, chat and scheduled wakes alike are
+typed whenever the session runs, mid-turn included, and `agy` queues a line typed mid-turn and runs
+it as the next prompt. A message or wake that arrives while a dialog is open answers it with the
+preselected Yes; one that arrives on a person's draft is appended to it and submitted with it.
+`--yolo` removes the permission dialogs.
 
 **The proposal** (contract, for a later release):
 
@@ -189,8 +188,8 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
 
 ## 6. Not covered (the honest list)
 
-- **Section 2 is not in 0.70.9.** Nothing holds a message back from an open `agy` dialog or a
-  person's draft: a message answers the dialog with its preselected Yes, or is appended to the
+- **Section 2 is not in 0.70.9.** Nothing holds a message or a scheduled wake back from an open
+  `agy` dialog or a person's draft: it answers the dialog with its preselected Yes, or is appended to the
   draft and submitted with it. The items below about the screen read apply once section 2 ships.
 
 - **The inspect-to-input window.** A key a person presses between the screen read and the paste is
@@ -213,5 +212,6 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
   permission dialog, which a message would answer while section 2 is not built, and auto mode
   blocks the network `aw` needs. It does not skip the trust question (section 3).
 - **Permission prompts and auto mode:** in `agy`'s default mode an unattended agent stops at every
-  permission dialog until a person answers. Its auto mode runs commands in its own sandbox instead
-  (network blocked). Which mode a home runs in is the person's `agy` setting, not OATS's.
+  permission dialog until a person answers (or a message answers it, above). Its auto mode runs
+  commands in its own sandbox instead (network blocked). Without `--yolo`, which mode a home runs
+  in is the person's `agy` setting, not OATS's.

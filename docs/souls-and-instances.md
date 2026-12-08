@@ -381,18 +381,19 @@ exists.
 
 **Not covered:**
 
-- **Typing into the pane: nothing holds a message back from an open dialog
-  or a person's draft.** `oats session input` does not read `agy`'s screen
-  before it types, and an `agy` home's `oats session inspect` state is
-  `unknown`, so the host wake broker types mail and chat whenever the session
+- **Typing into the pane: nothing holds a message or a wake back from an
+  open dialog or a person's draft.** `oats session input` does not read
+  `agy`'s screen before it types, and an `agy` tmux home's `oats session
+  inspect` state is `unknown` and it has no claims, so the host wake broker
+  types mail and chat, and a scheduled wake is typed, whenever the session
   runs, mid-turn included (`agy` queues a line typed mid-turn and runs it as
   the next prompt). Two consequences:
-  - a message that arrives while `agy` shows a dialog answers it: the paste
+  - a message or a wake that arrives while `agy` shows a dialog answers it: the paste
     and its Enter land on the dialog, whose preselected answer is Yes ("1.
     Yes, run command"), so a permission is granted that nobody read. With
     `--yolo` there are no permission dialogs;
-  - a message that arrives while a person is typing in the pane lands in the
-    draft: it is appended to the typed text and the Enter submits both as
+  - a message or a wake that arrives while a person is typing in the pane
+    lands in the draft: it is appended to the typed text and the Enter submits both as
     one prompt.
 
   Holding delivery on these screens is planned for a later release. Any

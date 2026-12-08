@@ -33,18 +33,20 @@
   own `oats-local.yaml` or with `--harness`. An older Desktop shows the raw
   value `antigravity`.
 
-- **Nothing holds a message back from an `agy` dialog or a person's draft.**
+- **Nothing holds a message or a scheduled wake back from an `agy` dialog or a
+  person's draft.**
   The screen refusal of `oats session input`, the `idle` / `working` /
   `blocked` inspect states, `wakeHold: on-screen` and the readiness warning
   for an unrecognized screen are planned for a later release. Until then an
-  `agy` home's inspect state is `unknown`, and the host wake broker types
-  mail and chat whenever its session runs:
-  - a message that arrives while `agy` shows a dialog answers it, since the
+  `agy` tmux home's inspect state is `unknown` and it has no claims, so the
+  host wake broker types mail and chat, and a scheduled wake is typed,
+  whenever its session runs:
+  - a message or a wake that arrives while `agy` shows a dialog answers it, since the
     paste's Enter takes the preselected Yes ("1. Yes, run command"): a
     permission is granted that nobody read. With `--yolo` there are no
     permission dialogs;
-  - a message that arrives while a person types in the pane is appended to
-    the draft and submitted with it.
+  - a message or a wake that arrives while a person types in the pane is
+    appended to the draft and submitted with it.
 
 ## Added
 
