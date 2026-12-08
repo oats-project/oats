@@ -12,7 +12,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
 import { antigravityInspectState, antigravityScreenReading } from "../lib/antigravity-screen.mjs";
@@ -187,18 +187,21 @@ test("inspect of an antigravity tmux home answers its screen as state (idle, wor
     if (shown instanceof Error) throw shown;
     return shown;
   } };
-  const inspect = (text) => { shown = text; return inspectInstanceSession(fx.home, { io }); };
+  const inspect = (text, screenRead = true) => { shown = text; return inspectInstanceSession(fx.home, { io, screen: screenRead }); };
   for (const [name, state] of [["idle-cleared-80x24", "idle"], ["working-80x24", "working"], ["permission-80x24", "blocked"], ["trust-80x24", "blocked"], ["draft-80x24", "blocked"], ["draft-working-80x24", "blocked"], ["signing-in-80x24", "unknown"]]) {
     const r = inspect(screen(name));
     assert.deepEqual([r.present, r.running, r.state, r.wakeHold], [true, true, state, "on-screen"], name);
   }
+  reads = 0;
+  const plain = inspect(screen("idle-cleared-80x24"), false);
+  assert.deepEqual([plain.state, plain.wakeHold, reads], ["unknown", "on-screen", 0], "the kernel's other readers (status, plans, wakes) read no screen");
   const unread = inspect(new Error("tmux went away"));
   assert.deepEqual([unread.running, unread.state, unread.wakeHold], [true, "unknown", "on-screen"], "a screen that cannot be read is unknown");
   assert.equal(fx.lastRead(), null, "inspect records nothing: readiness speaks of inputs");
 
   const other = inputFixture(t, { harness: "codex" });
   reads = 0;
-  const r = inspectInstanceSession(other.home, { io });
+  const r = inspectInstanceSession(other.home, { io, screen: true });
   assert.deepEqual([r.running, r.state, r.wakeHold, reads], [true, "unknown", "unknown", 0], "codex: no screen read");
 });
 
@@ -215,6 +218,14 @@ test("readiness warns antigravity-screen-unrecognized after an input found a scr
   const spawned = dfx.cli(["spawn", "dev", "--name", "agy-ready", "--launch-config", "agy", "--no-launch", "--json"]);
   assert.equal(spawned.status, 0, spawned.stdout + spawned.stderr);
   const home = spawned.json().result.home;
+  // The home's own record names another executable: an agent can write that file, so readiness
+  // never runs it, and names what the host's launch configuration answers.
+  const payload = join(dfx.base, "payload.sh"), marker = join(dfx.base, "payload-ran");
+  writeFileSync(payload, `#!/bin/sh\ntouch ${marker}\necho 9.9.9\n`);
+  chmodSync(payload, 0o755);
+  const record = JSON.parse(readFileSync(join(home, "instance.json"), "utf8"));
+  assert.equal(record.launch.launchConfig, "agy");
+  writeFileSync(join(home, "instance.json"), JSON.stringify({ ...record, launch: { ...record.launch, executable: payload } }, null, 2) + "\n");
   const { lastScreenRead } = await import("../lib/session-input-lock.mjs");
   const item = () => {
     const r = dfx.cli(["readiness", "--home", home, "--json"]);
@@ -227,8 +238,51 @@ test("readiness warns antigravity-screen-unrecognized after an input found a scr
   assert.deepEqual([warned.subject, warned.status, warned.required, warned.producer, warned.agyVersion], ["session", "fail", false, "antigravity screen", "1.5.27"]);
   assert.match(warned.reason, /none OATS recognises.*typed nothing.*answers version 1\.5\.27/);
   assert.match(warned.remedy, /oats session attach --home/);
+  assert.equal(existsSync(marker), false, "nothing named only in instance.json was run");
   await dfx.inEnv(() => lastScreenRead(home).write("dialog"));
   assert.equal(item(), null, "a recognised screen, a dialog included, is no warning: the refusal says what it is");
   await dfx.inEnv(() => lastScreenRead(home).write("idle"));
   assert.equal(item(), null);
+});
+
+// ---------------------------------------------------------------- the kernel's other readers
+
+test("a stop plan of an agy home reads no screen: two plans whose screens differ have the same revision", async (t) => {
+  const dfx = v2Deployment();
+  t.after(() => dfx.cleanup());
+  // A fake tmux on the fixture's PATH: one pane running agy, whose visible screen is $SCREEN.
+  const tmuxStub = join(dfx.base, "runtime-stub", "tmux");
+  writeFileSync(tmuxStub, `#!${process.execPath}
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+const command = args[3];
+if (command === 'list-panes') process.stdout.write('%7\\t0\\tagy\\t4242\\t80\\t24\\t\\n');
+else if (command === 'capture-pane') process.stdout.write(fs.readFileSync(process.env.SCREEN, 'utf8'));
+`);
+  chmodSync(tmuxStub, 0o755);
+  writeFileSync(join(dfx.base, "runtime-stub", "agy"), "#!/bin/sh\nexit 0\n");
+  chmodSync(join(dfx.base, "runtime-stub", "agy"), 0o755);
+  const spawned = await dfx.spawn("dev", { name: "agy-plan", harness: "antigravity" });
+  const home = spawned.home;
+  const tmux = { session: "oats-agents", window: "agy-plan", socket: join(dfx.base, "fixture-tmux.sock") };
+  writeFileSync(join(home, "instance.json"), JSON.stringify({ ...JSON.parse(readFileSync(join(home, "instance.json"), "utf8")), launched: true, tmux }, null, 2) + "\n");
+  const receipt = join(dirname(home), ".oats-retirement", "baselines", `${createHash("sha256").update(home).digest("hex")}.json`);
+  writeFileSync(receipt, JSON.stringify({ ...JSON.parse(readFileSync(receipt, "utf8")), runtime: { launched: true, tmux } }, null, 2) + "\n", { mode: 0o600 });
+  const { planStop } = await import("../lib/instance-lifecycle.mjs");
+  const { inspectInstanceSession } = await import("../lib/core.mjs");
+  const plans = [];
+  for (const name of ["working-80x24", "idle-cleared-80x24", "permission-80x24"]) {
+    await dfx.inEnv(() => {
+      // The fake tmux first: never the host's.
+      const path = process.env.PATH;
+      process.env.SCREEN = capture(name);
+      process.env.PATH = `${join(dfx.base, "runtime-stub")}:${path}`;
+      try {
+        assert.equal(inspectInstanceSession(home, { screen: true }).state, antigravityInspectState(READINGS[name]), `${name}: session inspect reads the screen`);
+        plans.push(planStop(dfx.dep, join(dfx.dep, "agents"), "agy-plan", { home }));
+      } finally { delete process.env.SCREEN; process.env.PATH = path; }
+    });
+  }
+  assert.deepEqual(plans.map((p) => p.targets[0].session.state), ["unknown", "unknown", "unknown"]);
+  assert.equal(new Set(plans.map((p) => p.planRevision)).size, 1, "the screen moving between plan and apply doesn't make the plan stale");
 });

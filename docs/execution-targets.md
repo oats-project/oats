@@ -1835,7 +1835,8 @@ oats session attach --home /abs/home --detach-key 'C-\'
   and `unknown` for a screen the kernel doesn't recognise or can't read
   ([the Antigravity CLI](souls-and-instances.md#the-antigravity-cli-antigravity)).
   A client takes those three for a tmux home as it does for a provider home.
-  `oats status` and its `runtimeState` never read the screen. An unavailable
+  Only this answer reads the screen: `oats status` and its `runtimeState`,
+  and the stop and retire plans' `session.state`, stay `unknown` for it. An unavailable
   backend is an error (`E_SESSION_UNAVAILABLE`), never a stopped result.
   When the window is there, it also reports `paneId`, the tmux id (`%N`) of
   the agent's pane ([which pane is the agent's](#which-pane-is-the-agents)),

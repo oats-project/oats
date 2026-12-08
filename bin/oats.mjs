@@ -3759,7 +3759,7 @@ async function sessionCmd() {
       if (!answer.rows.length) console.log("nothing to resume");
       return;
     }
-    if (args[1] === "inspect") result = inspectInstanceSession(home);
+    if (args[1] === "inspect") result = inspectInstanceSession(home, { screen: true });
     else if (args[1] === "recompose") throw Object.assign(new Error('unknown command "session recompose" — removed by the workspace model v2; use a re-spawn: an instance never changes under itself'), { code: "E_UNKNOWN_COMMAND" });
     else if (args[1] === "start" || args[1] === "restart") {
       outliveReader();

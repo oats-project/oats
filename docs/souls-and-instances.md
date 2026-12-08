@@ -408,11 +408,12 @@ exists.
 
 **Not covered:**
 
-- **The moment between the read and the key.** The screen is read right
-  before the paste, and that narrows the window without closing it: a
-  dialog `agy` opens in between, or a key a person types in between, is
-  still met by the input (its Enter confirms a dialog's preselected Yes,
-  "1. Yes, run command"). Nothing covers another tool that types into the
+- **The time between the read and the Enter.** The screen is read once,
+  right before the paste, and the input's Enter follows the paste once it
+  has settled, up to 2 s later. A dialog `agy` opens in that time (a turn
+  on the working screen can open one), or a key a person types, is still
+  met by the input: its Enter confirms a dialog's preselected Yes ("1. Yes,
+  run command"). Nothing covers another tool that types into the
   pane. With `--yolo` there are no permission dialogs.
 - **A kernel before 0.70.10** reads no screen: an `agy` home's inspect
   state is `unknown`, so the broker types mail and chat, and a scheduled

@@ -122,8 +122,11 @@ any tmux home, until it is cleared or the session starts again. The proposal bel
 - **Chat while working:** the broker defers only mail on `working`, so a chat, a waiting sender's
   included, is typed mid-turn, and `agy` queues a line typed mid-turn and runs it as the next prompt
   (probe). On `blocked` the input's own refusal holds chat as well as mail.
-- **Inspect** reads the screen of an `agy` tmux home whose harness runs; a read that fails leaves
-  `unknown`. It records nothing.
+- **Inspect** reads the screen of an `agy` tmux home whose harness runs, in `oats session inspect`'s
+  own answer only; a read that fails leaves `unknown`. It records nothing. The kernel's other
+  readers of a session (`oats status`, the stop and retire plans, whose revisions hash its state,
+  an upgrade's check, a scheduled wake's look) read `unknown`, as before, so a screen that moves
+  between a plan and its apply doesn't make the plan stale.
 - **Readiness** reads the last screen an input read, which the kernel keeps beside the input's lock,
   outside the home. The version it names is what the home's recorded `agy` executable answers to
   `--version` when readiness is read: the version that drew the screen can't be read from the pane.
@@ -223,9 +226,12 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
 - **A kernel before 0.70.10** reads no screen: on 0.70.9 a message or a scheduled wake can answer
   an open `agy` dialog (preselected Yes) or be submitted with a person's draft (section 2, "In
   0.70.9"). A repainted trust question or session screen ends the start `blocked` there as here.
-- **The read-to-key window.** A dialog `agy` opens, or a key a person presses, between the screen
-  read and the paste is not seen. The read is done under the input's own serialization, immediately
-  before the paste, so the window is milliseconds, but it is not zero.
+- **The read-to-Enter window.** The screen is read once, under the input's lock, immediately
+  before the paste; the Enter follows the paste once it has settled, 200 ms to 2 s later. A dialog
+  `agy` opens in that time (a turn on the `working` screen can open one), or a key a person
+  presses, is met by the input: its Enter confirms the dialog's preselected Yes. A second read
+  just before the Enter would narrow it to milliseconds; it is not built (the spec reads once,
+  before the paste).
 - **Typing by other routes.** Any tool that types into the pane without `oats session input` is not
   covered.
 - **Screen reading is versioned evidence.** It holds for the screens recorded from `agy` 1.5.26. A
