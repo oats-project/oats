@@ -8345,7 +8345,7 @@ line. Anything else is refused `E_SESSION_PROMPT_OPEN`, nothing typed, with
 
 | `screen` | The pane shows |
 |---|---|
-| `dialog` | a dialog's words: the permission dialog, the trust question, any `↑/↓ Navigate` list. Its Enter would confirm the preselected Yes |
+| `dialog` | a dialog's words: the permission dialog, the trust question, any `↑/↓ Navigate` list. Its Enter would confirm the preselected Yes. The words read so anywhere on the screen, a sent or quoted line in `agy`'s transcript included (`agy` echoes each sent line), until they scroll off; nothing the kernel does scrolls them, so a person or the agent's own work has to |
 | `draft` | text in `agy`'s input line that isn't its mode's hint: a person's draft, which the input would join and submit |
 | `unrecognized` | none of the screens recorded from `agy` 1.5.26: the refusal fails closed, and readiness warns `antigravity-screen-unrecognized` with the version the home's `agy` answers |
 

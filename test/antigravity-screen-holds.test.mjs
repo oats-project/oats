@@ -293,7 +293,7 @@ test("readiness warns antigravity-screen-unrecognized after an input found a scr
   await dfx.inEnv(() => lastScreenRead(home).write(null));
   const warned = item();
   assert.deepEqual([warned.subject, warned.status, warned.required, warned.producer, warned.agyVersion], ["session", "fail", false, "antigravity screen", "1.5.27"]);
-  assert.match(warned.reason, /none OATS recognises.*typed nothing.*answers version 1\.5\.27/);
+  assert.match(warned.reason, /none OATS recognises.*no Enter was sent.*answers version 1\.5\.27/);
   assert.match(warned.remedy, /oats session attach --home/);
   assert.equal(existsSync(marker), false, "nothing named only in instance.json was run");
   await dfx.inEnv(() => lastScreenRead(home).write("dialog"));

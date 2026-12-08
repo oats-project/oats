@@ -250,9 +250,12 @@ that lets the Desktop pick and show the new harness, with a mark for it, on the 
   readiness `antigravity-screen-unrecognized` naming its version, rather than typed into. Then the
   fixtures need updating.
 - **A screen with a dialog's words in it** (an agent's reply, or a sent message, that quotes `Run
-  this command?`, say) reads `blocked` while they show: inputs wait for the screen to scroll on.
-  Failing closed is the choice. Only an input's own text, alone in the input box at the read before
-  its Enter, is not searched for them.
+  this command?`, say) reads `blocked` while they show, and every input is refused `dialog`. `agy`
+  echoes each sent line into its transcript, so an input that quotes them holds the home once it
+  is sent, until the words scroll off; nothing the kernel does scrolls them, since its refusal
+  stops every input that could: a person, or the agent's own work, has to. Failing closed is the
+  choice. Only an input's own text, alone in the input box at the read before its Enter, is not
+  searched for them.
 - **Shared user state** (section 3): the sign-in, the settings and trust list, the user's personal
   skills seen by every agent, and conversation history, shared across homes and with the person's
   own `agy` use. A retire leaves the trust entry and the history.

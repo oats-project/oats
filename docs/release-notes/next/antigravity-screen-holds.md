@@ -7,7 +7,8 @@
   session provider's home already answers; a client that doesn't know
   `on-screen` reads it as `unknown`, as the `wakeHold` contract says. A
   scheduled wake's `held` and the `wake-held` event's data take `screen` on
-  such a home, with `claimReason` and `producer` both `null`. An
+  such a home, with `claimReason` and `producer` both `null`, and
+  `unsubmitted: true` on a run whose text was pasted and left in the line. An
   `E_SESSION_PROMPT_OPEN` refusal of such an input can carry
   `details.unsubmitted: true`, which means the text **was** pasted and left
   in the input line, not "nothing was sent". A machine that
@@ -24,7 +25,9 @@
   dialog, the trust question, any `↑/↓ Navigate` list), a draft in the input
   line, or a screen the kernel doesn't recognise is refused
   `E_SESSION_PROMPT_OPEN`, nothing typed, with `details.screen` `dialog`,
-  `draft` or `unrecognized`. The screen is read again just before the Enter:
+  `draft` or `unrecognized`. A dialog's words read as a dialog anywhere on the
+  screen, a sent line that quotes them included, until they scroll off. The
+  screen is read again just before the Enter:
   unless the input line then holds the input's text alone (or `agy`'s
   placeholder for a long paste), or the screen is idle or working, no Enter is
   sent and the refusal adds `details.unsubmitted: true`: the text was pasted

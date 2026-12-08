@@ -433,6 +433,11 @@ exists.
   home, until `oats instance waiting clear --producer <id> --home <home>`
   or the session's next start: `permission` refuses every input, the
   broker's included, and `question` holds a scheduled wake.
+- **A dialog's words quoted on the screen.** They read as an open dialog
+  wherever they show, a reply or a sent line included (`agy` echoes each
+  sent line), so a message that quotes `Run this command?` holds the home
+  once it is sent, until the words scroll off. Nothing the kernel does
+  scrolls them: a person, or the agent's own work, has to.
 - **Screen reading is versioned evidence:** the trust question, the
   permission dialog and the session screens are recorded from `agy` 1.5.26.
   A new `agy` that draws them otherwise ends its start `blocked`, with no
