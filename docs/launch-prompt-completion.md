@@ -1,5 +1,9 @@
 # Launch completion after the development-channel Enter
 
+This page is Claude's. An Antigravity (`agy`) start completes only on `agy`'s
+recognized session screen, never on a clean window, and the markers below do
+not apply to it ([launch prompt outcomes](execution-targets.md#launch-prompt-outcomes)).
+
 ## Boundary and accepted risk
 
 This is still reporting only, never input authority. After OATS sends its one

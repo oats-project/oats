@@ -9,6 +9,12 @@ oats harness trust --dir /absolute/deployment --harness all
 ```
 
 `--plan` reads only. The bare command applies a fresh plan; there is no `--apply`.
+
+The Antigravity CLI (`agy`, harness `antigravity`) is not covered: it asks
+itself, once for each exact directory, so every new home asks, and OATS never
+reads or writes its settings (`~/.gemini/antigravity-cli/settings.json`). The
+kernel answers that question at launch, with one Enter, and `agy` writes its
+own entry ([the Antigravity CLI](souls-and-instances.md#the-antigravity-cli-antigravity)).
 The default harness is `all`, in Claude-then-Codex order. `claude` or `codex`
 selects one. The deployment is resolved from the existing local command context,
 including when invoked from an instance home, then canonicalized with the native
@@ -258,8 +264,9 @@ global HOME of the OATS tmux server (<socket>)`. Three more answers:
 A missing root entry does not prove that the harness will prompt (a native
 gate can skip the question), so no warning says the session will stop. A launch
 configuration whose reference is not set on this host is named instead of a
-file. OATS never answers a folder-trust prompt, and launch consent authorizes
-no trust write.
+file. OATS never answers a Claude or Codex folder-trust prompt, and launch
+consent authorizes no trust write. The Antigravity CLI's own question is the
+one OATS answers, above.
 
 ## Durability, audit and recovery
 

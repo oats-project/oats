@@ -4,7 +4,8 @@ import { startRefusalSentence } from '../../client/start-messages.mjs';
 import { kernelLines } from "../../client/kernel-lines.mjs";
 import { DESKTOP_TERMS } from "./desktop-terms.mjs";
 import { postJson, currentWorkspace, workspaceGeneration } from "./views/common.mjs";
-import { cliHeldBack } from "./views/cli-status.mjs";
+import { cliHeldBack, cliStatus } from "./views/cli-status.mjs";
+import { syncAddedHarnesses } from "./harness-options.mjs";
 
 /** The choice of the bare harness: its entry in the list and the line under the list while it is chosen. */
 const BARE_HARNESS = "No launch configuration (the harness as installed)";
@@ -79,6 +80,8 @@ export function launchConfigFields(el, { ctx, selector, choices, owns = () => tr
   const fillEditor = row => {
     const def = row?.definition || row || {};
     field("name").value = row?.name || "";
+    // A newer harness (antigravity) is offered where the kernel lists it, or kept where this row names it.
+    syncAddedHarnesses(field("runtime"), cliStatus(), harnessOf(def));
     field("runtime").value = harnessOf(def) || "codex";
     field("executable").value = def.executable || "";
     field("args").value = JSON.stringify(def.args || [], null, 2);

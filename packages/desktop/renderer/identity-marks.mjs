@@ -13,8 +13,9 @@ export const identityCSS = `
 // The harness marks: static geometry only, painted with currentColor so the
 // theme's --runtime-<key>-fg (and the roster's idle override) colours them.
 // Pi's is the official pi.dev press-kit badge, unmodified (MIT), and Claude's is
-// Anthropic's Claude spark, unmodified; Codex's is OATS's own original drawing,
-// not that product's logo. Sources, licence and terms: harness-marks/README.md.
+// Anthropic's Claude spark, unmodified; Codex's and Antigravity's are OATS's own
+// original drawings, not those products' logos. Sources, licence and terms:
+// harness-marks/README.md.
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const runtimeMarks = new Map([
   // Claude's spark: Anthropic's official mark, its path verbatim (harness-marks/README.md).
@@ -26,6 +27,10 @@ const runtimeMarks = new Map([
   // A prompt: a chevron and an underscore, round-capped strokes.
   ['codex', { name: 'Codex', viewBox: '0 0 24 24', paint: 'stroke',
     paths: ['M6.5 8L10.5 12L6.5 16', 'M12.5 16H17.5'] }],
+  // Lift-off: a small ring floating well clear of a wide ground line, round-capped strokes. The wide line and the
+  // gap keep it from reading as a person (a head over shoulders).
+  ['antigravity', { name: 'Antigravity', viewBox: '0 0 24 24', paint: 'stroke',
+    paths: ['M9 8.25a3 3 0 1 0 6 0a3 3 0 1 0 -6 0', 'M5 18.75H19'] }],
 ]);
 function runtimeMark(doc, { viewBox, paint, paths }) {
   const svg = doc.createElementNS(SVG_NS, 'svg');
@@ -49,7 +54,7 @@ export function createHarnessMark(doc, value) {
   svg.setAttribute('class', 'runtime-mark ctx-harness');
   return svg;
 }
-/** A reported harness's display name (Claude, Pi, Codex), else the value verbatim. */
+/** A reported harness's display name (Claude, Pi, Codex, Antigravity), else the value verbatim. */
 export function harnessName(value) {
   const reported = typeof value === 'string' ? value.trim() : '';
   return runtimeMarks.get(reported.toLowerCase())?.name || reported;

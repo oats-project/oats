@@ -161,6 +161,10 @@ matches the marketplace by name.
 
 ## The development-channel confirmation
 
+(The same controller answers the Antigravity CLI's workspace-trust question,
+once, at every start of an `antigravity` home:
+[the Antigravity CLI](souls-and-instances.md#the-antigravity-cli-antigravity).)
+
 **What engages it.** Whenever OATS itself starts Claude Code (a spawn, `oats
 session start` or `session restart`, by hand or by an agent) with
 `--dangerously-load-development-channels plugin:aweb-channel@awebai-marketplace`
@@ -285,9 +289,11 @@ instance's terminal and press Enter yourself.
 
 ## Launch configurations
 
-An entry has `harness` (`pi` \| `claude` \| `codex`, required), `executable`
+An entry has `harness` (`pi` \| `claude` \| `codex` \| `antigravity`, required;
+`antigravity` needs 0.70.9 on every machine that reads the file:
+[the Antigravity CLI](souls-and-instances.md#the-antigravity-cli-antigravity)), `executable`
 (a bare name looked up on `PATH`, or a path relative to the directory of the
-file that declares it), `args` (literal, no shell), `env` (a literal string, or
+file that declares it; without one, the harness's own: `agy` for `antigravity`), `args` (literal, no shell), `env` (a literal string, or
 `{ fromEnv: NAME }` or `{ fromFile: /absolute/path }` resolved on the host at start), `model`, `yolo` and
 `default` (0.32; see [the harness default](#the-harness-default)). A launch
 configuration is a host choice: a soul never names one.
@@ -475,7 +481,7 @@ souls:
 - **Write `souls.launch` with `oats soul launch`** (0.53.0), not by hand:
 
   ```
-  oats soul launch set <soul>|'*' (--launch-config <name>|none | --harness pi|claude|codex [--model <id>])
+  oats soul launch set <soul>|'*' (--launch-config <name>|none | --harness pi|claude|codex|antigravity [--model <id>])
   oats soul launch remove <soul>|'*'|<exact key>
   ```
 

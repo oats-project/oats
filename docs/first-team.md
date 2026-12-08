@@ -172,7 +172,7 @@ oats spawn backend-expert --purpose first-fix --task "Fix one small issue, run t
 oats status
 ```
 
-`--harness pi|claude|codex` picks the harness; complete any native
+`--harness pi|claude|codex|antigravity` picks the harness; complete any native
 authentication prompt in the printed session (folder trust is the one-time step
 in section 2). The instance home is
 `agents/<soul>/instances/<instance>/`; `work/` is its repository view;

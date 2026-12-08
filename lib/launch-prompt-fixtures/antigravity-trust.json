@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-workspace-trust-1",
+      "kind": "workspace-trust",
+      "text": "Accessing workspace: {workspace} Do you trust the contents of this project? Antigravity CLI requires permission to read, edit, and execute files here. > Yes, I trust this folder No, exit ↑/↓ Navigate · enter Confirm",
+      "selected": "> Yes, I trust this folder",
+      "options": ["Yes, I trust this folder", "No, exit"],
+      "provenance": [
+        {
+          "agyVersion": "1.5.26",
+          "platform": "darwin-arm64",
+          "capturedAt": "2026-12-08T13:12:41Z",
+          "source": "test/fixtures/launch-prompts/agy-1.5.26-darwin-arm64-trust-*.txt (80x24 and 120x40; no status row, a partial one, a full one, and a wrapped workspace path)"
+        }
+      ]
+    }
+  ]
+}

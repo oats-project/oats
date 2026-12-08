@@ -1305,6 +1305,25 @@ never resizes the pane. Uncertain submission is never retried. Ordinary
 other argv records `launchPrompts: {status: "not-engaged", startId, at}` and
 captures nothing.
 
+**The Antigravity CLI** (0.70.9). Every tmux start of an `antigravity` home
+engages the same controller, over `agy`'s screens
+([the agy entry](../lib/launch-prompt-fixtures/README.md#agys-workspace-trust-question)):
+its workspace-trust question for this home is the one screen answered, once,
+with one Enter, and only once that screen has held the same bytes for 2 s
+(`agy` paints its status row in stages; a question that never holds still gets
+no key and ends at the bound), recorded with `class: "antigravityWorkspaceTrust"` (Claude's
+answers carry `awebDevelopmentChannel`). Before any Enter, `agy`'s session
+screen (idle, or a turn running) ends the start `completed`, reason
+`recognized launch boundary`, with no key and no answers. After the Enter, that
+session screen completes the start at once; a dialog blocks (`blocked:
+unexpected prompt`); the question still there after 2 s, or back, blocks
+(`blocked: repeated or unsupported prompt`); and any other screen never
+completes: it blocks once it holds still for 2 s. Everything else above holds
+as for Claude: the identity checks, the 30 s bound, the retained home and
+`E_SPAWN_INCOMPLETE`, the reasons, and `differed`, against the agy entry with
+the home's path in it. `claudeSessionShown` is never set, and the audit's
+`claudeVersion` is `unknown`.
+
 Both spawn and start return `E_SPAWN_INCOMPLETE` for retained prompt failures.
 With `launchPrompts.status` set to `blocked`, the home, actual terminal target,
 provider effects and committed parent lineage are retained. Only a launch that
@@ -1376,8 +1395,10 @@ not excluded.
 
 Private receipt version 2 uses `kind:"launch-prompt-frame"`. This kernel writes
 only `outcome:"blocked", recognition:"unmatched"`,
-`outcome:"completed", recognition:"stable-screen"` or
-`outcome:"flag-ignored", recognition:"notice-block"`; readers also accept
+`outcome:"completed", recognition:"stable-screen"`,
+`outcome:"flag-ignored", recognition:"notice-block"` or
+`outcome:"completed", recognition:"session-screen"` (0.70.9: the `agy` session
+screen that ended an Antigravity start); readers also accept
 `outcome:"completed", recognition:"structural"`, written by kernels 0.47–0.51 for
 completion recognized by Claude's footer structure. These fields describe the
 recognition whose frame was saved, not the final public launch result: a later

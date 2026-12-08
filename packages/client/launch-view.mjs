@@ -2,6 +2,7 @@
  * from launch-contract.mjs). One vocabulary for the soul page, the soul side panel, the spawn
  * grid and the spawn dialog: the EFFECTIVE harness and model, where that choice came from, where
  * to change it, and the soul's own preference only when this computer runs something else. */
+import { HARNESS_NAMES } from './harness-names.mjs';
 
 /** A kernel `at` in words: `[<repoKey>:]<file>#/<json pointer>` → "oats-workspace.yaml ›
  * teams › engineering, in <repoKey>"; a file with no repo is this computer's; `package:<id>:` is
@@ -14,8 +15,7 @@ export function declaredIn(at) {
   return pkg ? `${where}, in the ${pkg[1]} package` : m[1] ? `${where}, in ${m[1]}` : `${where}, on this computer`;
 }
 
-const NAMES = Object.freeze({ pi: 'Pi', claude: 'Claude Code', codex: 'Codex' });
-export const launchHarnessName = value => Object.hasOwn(NAMES, value) ? NAMES[value] : value;
+export const launchHarnessName = value => Object.hasOwn(HARNESS_NAMES, value) ? HARNESS_NAMES[value] : value;
 
 /** Where the effective launch came from (Launch.from), in words. */
 export const LAUNCH_FROM = Object.freeze({

@@ -166,6 +166,17 @@ test('the harness that names it: the dialog\'s choice, else the soul\'s default 
   await u.spawn(); assert.equal(remote[0].name, 'release-notes-builder');
 });
 
+test('a host default this kernel doesn\'t list (antigravity) is never sent here: the kernel\'s default names it; listed, it is sent', async t => {
+  const agents = [{ name: 'builder', description: 'Builds', kind: 'persistent', work: 'worktree', agentsRoot: '/srv/team/agents', server: 'build', repoName: 'team', harness: 'antigravity' }];
+  for (const [harnesses, sent] of [[['pi', 'claude', 'codex'], undefined], [['pi', 'claude', 'codex', 'antigravity'], 'antigravity']]) {
+    const u = await mountSpawn(t, { agents, spawnName: true, cli: { ...NAMING_CLI, harnesses }, teamMembers: hostFacts(['spawn-name']), nameHere: () => suggested('release-notes-builder'),
+      remote: body => ({ instance: body.name, server: 'build' }) });
+    await u.open('builder'); await settle(20);
+    await u.type('.ftask', TASK); await settle(20);
+    assert.deepEqual(u.names.at(-1), { action: 'suggest-name', soul: 'builder', task: TASK, ...(sent ? { harness: sent } : {}), dir: DEPLOYMENT }, harnesses.join());
+  }
+});
+
 test('Spawn with no suggestion in hand names it first ("Naming…"); unnamed here, the host names it where it can, else numbers it and the spawn says why', async t => {
   // Named here at the press.
   let gate = deferred();

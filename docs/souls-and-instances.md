@@ -82,7 +82,7 @@ background: true                          # optional: list new instances under t
 | `capabilities` | `<cap>: { from: here \| <repo key> \| package }` or `<cap>: off`. Composed over `defaults.<slot>` ⊕ `defaults.capabilities`; the soul wins. |
 | `knowledge` / `messaging` / `tasks` | The slot's provider payload (true of every instance of the soul), or `none`. Merged with `oats-local.yaml` `settings.<cap>` and `spawn --provider <cap>`; the provider refuses keys its manifest does not declare. For `oats.okf`, what the soul owns and reads lives in `souls/<name>/okf.json`. |
 | `compatibility` | `<cap>: <semver range>` checked against the locked package version (`E_COMPATIBILITY`). |
-| `launch` | Optional (0.30): `{ harness: pi \| claude \| codex, model? }`, the role's launch preference. Only a harness and a model: args, env, yolo and the executable stay host facts. Each machine may override it (`oats-local.yaml` `souls.launch`), and spawn flags win over both ([launch preferences](configuration.md#launch-preferences)). Add it to a committed soul only once every deployment runs 0.30. |
+| `launch` | Optional (0.30): `{ harness: pi \| claude \| codex \| antigravity, model? }`, the role's launch preference (`antigravity` needs 0.70.9: [the Antigravity CLI](#the-antigravity-cli-antigravity)). Only a harness and a model: args, env, yolo and the executable stay host facts. Each machine may override it (`oats-local.yaml` `souls.launch`), and spawn flags win over both ([launch preferences](configuration.md#launch-preferences)). Add it to a committed soul only once every deployment runs 0.30. |
 | `background` | Optional `true \| false` (default `false`, feature `instance-background`): the role's default placement. `true` lists a new instance under the clients' Background section; presentation only, never identity or policy. `spawn --background` / `--no-background` win, the value is recorded in the home at spawn, and `oats instance background <instance> on\|off` changes it later ([Background instances](desktop-cli-api.md#background-instances-oats-instance-background)). Add it to a committed soul only once every deployment reading it runs the release that adds it: an earlier kernel refuses the key. |
 
 Schema: [`soul.schema.json`](soul.schema.json). Which teams a soul joins is the
@@ -224,7 +224,7 @@ its journal is in the home. See
 ### The harness starts normally
 
 OATS is a skill contributor, not a skill sandbox. The harness (pi, Claude Code,
-Codex) starts with cwd = the instance home and its **own** skill discovery
+Codex, the Antigravity CLI) starts with cwd = the instance home and its **own** skill discovery
 intact: it sees, nearest first, the instance's `.agents/skills/` (soul skills
 and the copied capability skills, all flat at `.agents/skills/<skill>/SKILL.md`,
 the one level deep Claude Code discovers through `.claude/skills`), the repo's own `.agents/skills/` once it
@@ -266,6 +266,10 @@ operation and partial-failure recovery.
   re-reads the entry at every start.
 - Every codex launch also passes `-c check_for_update_on_startup=false`, so
   Codex's "Update available" choice cannot block it.
+- **The Antigravity CLI** (`agy`) asks itself, once for each exact directory:
+  `oats harness trust` does not cover it, and OATS never reads or writes its
+  settings. The kernel answers that question at launch, with one Enter
+  ([the Antigravity CLI](#the-antigravity-cli-antigravity)).
 
 When the file a claude or codex launch reads does not trust the deployment,
 the spawn says so (text and `--json` `warnings`): `<harness> folder trust is
@@ -305,6 +309,121 @@ only the execution passes it; the persisted command does not carry it. Codex
 runs tool commands through the user's login shell, and a profile that prepends
 directories puts those entries ahead of `.oats/bin`. A second `oats` in such a
 directory is found first.
+
+### The Antigravity CLI (`antigravity`)
+
+`--harness antigravity` (0.70.9) runs Google's Antigravity CLI, whose
+executable is `agy`, looked up on PATH as every harness's executable is (a
+launch configuration's `executable` can name another). OATS doesn't install
+`agy`: install it with Google's installer and sign it in once on each machine
+that spawns it. The launch, in the home:
+
+```text
+agy [--model <id>] [--dangerously-skip-permissions] -i 'Read TASK.md in this directory first: it is your briefing and your task.'
+```
+
+- **Instructions and skills:** `agy` reads the home's `AGENTS.md` and
+  `.agents/skills/` itself. No flag is passed and no hook is installed in the
+  home: a workspace `PreToolUse` hook printing `{}` denies every tool call in
+  `agy` 1.5.26.
+- **Model:** `agy`'s own ids (`agy models`, for example
+  `gemini-4-hydrogen-xhigh`), passed bare. A preference with no such id (an
+  `openai/…` one) passes no `--model`, and `agy` uses the account's default.
+  An explicit `--model` with none is refused (`E_MODEL_UNKNOWN`).
+- **Yolo** (`--yolo`, only on that explicit opt-in) is
+  `--dangerously-skip-permissions`. It does not skip the trust question below
+  (`agy` 1.5.26): the question is asked and answered the same way. Yolo is
+  the mode for an unattended agent that takes messages: in `agy`'s default
+  mode it stops at every permission dialog, and a message typed in while one
+  is open can approve it (below); its auto mode blocks the network, so `aw`
+  can't send or receive.
+- **The task** is `-i`, the file named, never its text.
+- **Its trust question.** `agy` asks `Do you trust the contents of this
+  project?` once for each exact directory, so every new home asks. The kernel
+  answers it through its launch-prompt controller, as it confirms Claude's
+  development-channel prompt: one Enter, only while the screen is the
+  recorded question for this home
+  ([the agy entry](../lib/launch-prompt-fixtures/README.md#agys-workspace-trust-question)).
+  `agy` then writes its own entry in `~/.gemini/antigravity-cli/settings.json`.
+  The controller watches every tmux start of such a home: `agy`'s session
+  screen (idle, or a turn already running) ends the start with no key; any
+  other screen that holds still for 2 s ends it `blocked`, with no key, and
+  the home is retained (`E_SPAWN_INCOMPLETE`, readiness `launch-prompt`), as
+  for Claude ([launch prompt outcomes](execution-targets.md#launch-prompt-outcomes)).
+  The question does not hold the first turn back: `agy` runs the `-i` prompt
+  behind it, and the answer may already be on screen when the Enter lands.
+- **A lost session** starts a fresh conversation on `TASK.md`
+  (`resume-unproven`), as Codex does.
+- **The status row's activity** stays `null`, as for Codex: no hook reports
+  `agy`'s turns.
+- **Running** is read as for every harness: `agy` is a non-shell process in
+  the pane.
+
+**What every Antigravity home shares.** `agy` has no switch for another
+configuration directory, so every Antigravity home shares the launching
+user's:
+
+- sign-in (the OS keychain);
+- settings, `~/.gemini/antigravity-cli/settings.json`, with its
+  `trustedWorkspaces` list, and its conversations, transcripts (`brain/`),
+  `history.jsonl` and logs under `~/.gemini/antigravity-cli/`;
+- user-global skills (`~/.agents/skills`, `~/.gemini/config/skills` and
+  `agy`'s built-ins), read beside the home's own;
+- the binary, which updates itself in place in the background.
+
+A spawn's first launch adds one `trustedWorkspaces` entry, written by `agy`,
+and conversation data; a retire takes back nothing. The entry is the path
+`agy` was started in, as tmux gave it: a spawn starts it in the home as
+spelled and a start in its real path, so a home reached through a symlink
+asks twice and gets two entries. A
+home path is never reused, so a stale entry trusts a directory that no longer
+exists.
+
+**Not covered:**
+
+- **Typing into the pane: nothing holds a message or a wake back from an
+  open dialog or a person's draft.** `oats session input` does not read
+  `agy`'s screen before it types, and an `agy` tmux home's `oats session
+  inspect` state is `unknown` and no hook writes a `permission` or
+  `question` claim for it (nothing reports its dialogs), so the host wake broker
+  types mail and chat, and a scheduled wake is typed, whenever the session
+  runs, mid-turn included (`agy` queues a line typed mid-turn and runs it as
+  the next prompt). Two consequences:
+  - a message or a wake that arrives while `agy` shows a dialog can answer
+    it: the paste and its Enter land on the dialog, and the Enter confirms
+    the selected option, preselected Yes ("1. Yes, run command") unless the
+    pasted text moved the selection, so a permission can be granted that
+    nobody read. With `--yolo` there are no permission dialogs;
+  - a message or a wake that arrives while a person is typing in the pane
+    lands in the draft: it is appended to the typed text and the Enter submits both as
+    one prompt.
+
+  A claim set by hand (`oats instance waiting set --reason permission|question
+  --home <home>`) holds as on any tmux home: `permission` refuses every
+  input, the broker's included, and `question` holds a scheduled wake; nothing
+  sets or clears one from the screen.
+
+  Holding delivery on these screens is planned for a later release. Any
+  other tool that types into the pane is never covered.
+- **Screen reading is versioned evidence:** the trust question and the
+  session screens are recorded from `agy` 1.5.26. A new `agy` that repaints
+  them ends its start `blocked`, with no key, until the entries are updated.
+- **Shared user state** (above): the sign-in, the settings and trust list,
+  the user's personal skills seen by every agent, and the conversation
+  history, shared across homes and with the person's own `agy` use.
+- **The binary updates itself** under a running deployment; a launch
+  configuration cannot pin it.
+- **Transcripts** are `agy`'s own, under the user's `~/.gemini`: an `agy`
+  launch records no native start, and transcript capture finds none of them.
+- **Permission prompts and auto mode:** in `agy`'s default mode an unattended
+  agent stops at every permission dialog until a person answers (or a message
+  answers it, above). Its auto mode runs commands in its own sandbox instead
+  (network blocked). Without `--yolo`, which mode a home runs in is the
+  person's `agy` setting, not OATS's.
+
+A soul or a configuration naming `antigravity` needs 0.70.9 or later on every
+machine that spawns it; an older kernel refuses it before it creates anything
+(the 0.70.9 release notes list its refusals).
 
 A capability command (`oats <namespace> …`) runs in the instance home that
 `OATS_INSTANCE_HOME` names, else `OATS_HOME`. With neither set, it finds its
@@ -358,9 +477,9 @@ built-in plugins, the host's managed-policy hooks and pi's credential commands
 are the stated exceptions; a claude login through `apiKeyHelper` is not read,
 so that user's name stays numbered (`harness-failed`). The preview then answers for
 `--name <that name>`, de-duplicated the same way; nothing appends the soul's
-role. On claude and pi
-only; any other harness, and any failure of the call, leaves the name numbered
-and says why
+role. On claude and pi, and on antigravity through Claude Code's call (this
+machine's Claude launch; `agy` is never run to name); any other harness, and
+any failure of the call, leaves the name numbered and says why
 ([The suggested name](desktop-cli-api.md#the-suggested-name-feature-spawn-suggest-name)).
 `--background` or `--no-background` says whether the clients list the instance
 under their Background section, over the soul's `background:`; with neither,
