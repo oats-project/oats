@@ -1139,19 +1139,26 @@ restart or a stop) voids the claims before it.
 An `agy` home (harness `antigravity`, feature `session-input-screen-refusal`,
 0.70.10) raises no claim for its dialogs: its wake is held by what `agy`'s
 screen shows, read by the wake's own input under its lock before any key. A
-dialog, a draft in `agy`'s input line, or a screen the kernel doesn't
-recognise holds the wake the same way, with `held.screen` (`dialog`, `draft`
-or `unrecognized`) in place of a claim ([Input](desktop-cli-api.md#input)).
+dialog, a draft in `agy`'s input line, or a screen with no input line at all
+holds the wake the same way, with `held.screen` (`dialog`, `draft` or
+`unrecognized`) in place of a claim ([Input](desktop-cli-api.md#input)). It
+is typed at the first tick that finds `agy`'s input line empty again, once:
+the dialog answered, the person's message sent or the line cleared. From
+0.70.11 nothing else on the screen holds it (`agy`'s panels, its status
+fields, its version).
 When the second read, just before the Enter, refuses, the wake's text was
 pasted and is left in `agy`'s input line (`held.unsubmitted: true` on that
-run, and on the hold's `wake-held` event when the hold begins there); the wake stays
-held, on the draft it left, until a person sends or clears the line, and it
-is delivered again after that, so word it so that receiving it twice is
-harmless.
+run, and on the hold's `wake-held` event when the hold begins there). From
+0.70.11 **a wake refused after its text was typed stays in `agy`'s line for
+the person's Enter, and is not typed again**: that run ends the wake
+(`pending: false`), since the person may send that line. (0.70.10 kept it
+pending, and typed it again once the line was sent or cleared.) The job's
+next due minute is a wake of its own.
 Its `session inspect` answers `wakeHold: "on-screen"`.
 
 A held wake stays pending and tries again at every tick until nothing holds it,
-then delivers once. It takes no slot. It has no timeout and no expiry: the kernel
+then delivers once (an `agy` wake refused after its text was typed is the one
+exception, above). It takes no slot. It has no timeout and no expiry: the kernel
 never sends a key, and never drops the message, because a hold ran long.
 
 **Reading a hold.** `lastRun`, the run's `recentRuns` row and the tick's

@@ -12,6 +12,12 @@
           "platform": "darwin-arm64",
           "capturedAt": "2026-12-08T13:12:41Z",
           "source": "test/fixtures/launch-prompts/agy-1.5.26-darwin-arm64-trust-*.txt (80x24 and 120x40; no status row, a partial one, a full one, and a wrapped workspace path)"
+        },
+        {
+          "agyVersion": "1.5.27",
+          "platform": "linux-x64",
+          "capturedAt": "2026-12-09T16:00:57Z",
+          "source": "test/fixtures/launch-prompts/agy-1.5.27-linux-x64-trust-*.txt (121x40 and 80x24, the status row fully painted): the same words"
         }
       ]
     }

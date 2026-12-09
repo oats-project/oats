@@ -1313,7 +1313,8 @@ with one Enter, and only once that screen has held the same bytes for 2 s
 (`agy` paints its status row in stages; a question that never holds still gets
 no key and ends at the bound), recorded with `class: "antigravityWorkspaceTrust"` (Claude's
 answers carry `awebDevelopmentChannel`). Before any Enter, `agy`'s session
-screen (idle, or a turn running) ends the start `completed`, reason
+screen (its empty input line between two rules and no dialog, from 0.70.11
+whatever panels or status fields `agy` draws; idle, or a turn running) ends the start `completed`, reason
 `recognized launch boundary`, with no key and no answers. After the Enter, that
 session screen completes the start at once; a dialog blocks (`blocked:
 unexpected prompt`); the question still there after 2 s, or back, blocks
@@ -1832,7 +1833,8 @@ oats session attach --home /abs/home --detach-key 'C-\'
   home (harness `antigravity`, 0.70.10) answers what `agy`'s screen shows
   instead: `idle`, `working` or `blocked` (a dialog or a draft in its input
   line), the words a [session provider](#session-providers)'s home answers,
-  and `unknown` for a screen the kernel doesn't recognise or can't read
+  and `unknown` for an empty input line above a footer `agy` isn't known to
+  draw, a screen with no input line, or one it can't read
   ([the Antigravity CLI](souls-and-instances.md#the-antigravity-cli-antigravity)).
   A client takes those three for a tmux home as it does for a provider home.
   Only this answer reads the screen: `oats status` and its `runtimeState`,
@@ -1948,15 +1950,17 @@ oats session attach --home /abs/home --detach-key 'C-\'
   the refusal says how.
 
   An input to an `agy` home (harness `antigravity`) on tmux types only on
-  `agy`'s idle or working screen (feature `session-input-screen-refusal`,
+  `agy`'s empty input line (feature `session-input-screen-refusal`,
   0.70.10): `agy` raises no claim for its dialogs, so the input reads the
   pane's visible screen under its lock, after the claims and before any
-  key. A dialog, a draft in the input line or a screen the kernel doesn't
-  recognise is refused `E_SESSION_PROMPT_OPEN`, nothing typed, with
-  `details.screen` `dialog`, `draft` or `unrecognized`. It reads the screen
+  key, and asks two questions only (from 0.70.11): does a dialog ask for an
+  option, and does the input line (the `>` row between two rules) hold a
+  person's draft? A dialog, a draft, or a screen with no input line is
+  refused `E_SESSION_PROMPT_OPEN`, nothing typed, with
+  `details.screen` `dialog`, `draft` or `unrecognized`; anything else is
+  typed, whatever panels, status fields or footer `agy` shows. It reads the screen
   again just before the Enter: unless the input line then holds the input's
-  text alone (or `agy`'s placeholder for it), or the screen is idle or
-  working, no Enter is sent and the refusal adds `details.unsubmitted: true`:
+  text alone (or `agy`'s placeholder for it), or is empty, no Enter is sent and the refusal adds `details.unsubmitted: true`:
   the text was pasted and is left in the line, and inputs to that home are
   refused until a person answers the dialog and sends or clears the line
   ([the Antigravity CLI](souls-and-instances.md#the-antigravity-cli-antigravity)).

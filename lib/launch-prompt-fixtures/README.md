@@ -120,13 +120,14 @@ must not have changed, just before the Enter.
 1. Take the screen's rows, less those made only of box-drawing characters
    (U+2500–U+257F) and whitespace, each with its whitespace collapsed.
 2. When there is more than one row and the last is a **status row**, drop it. A
-   status row is one to three fields joined by ` · `, each made of words of
-   letters, digits and `.` `(` `)` `-`, one space apart, where no word is a list
-   ordinal (`1.`). `agy` paints it in stages, `Gemini 4 Hydrogen · xhigh` and
-   then `auto · Gemini 4 Hydrogen · xhigh`, or not yet at all; its fields are the
-   user's mode, the model and the effort. A row holding anything else (a `?`, a
-   `>`, an ordinal, a fourth field) is not a status row, and the screen is then
-   no match.
+   status row is one or more fields joined by ` · `, each made of words of
+   letters, digits and `.` `(` `)` `-` `/`, one space apart, where no word is a
+   list ordinal (`1.`). `agy` paints it in stages, `Gemini 4 Hydrogen · xhigh`
+   and then `auto · Gemini 4 Hydrogen · xhigh`, or not yet at all; its fields
+   are the user's mode, the model and the effort, and from `agy` 1.5.27 the
+   background tasks (`2 task(s) · /tasks`) while some run. A row holding
+   anything else (a `?`, a `>`, an ordinal) is not a status row, and the screen
+   is then no match.
 3. Join what is left, and compare it with the entry's `text`, its
    `{workspace}` replaced by the path OATS gave tmux to start `agy` in (`tmux
    -c`: the home as spelled for a spawn, its real path for a start), with **all whitespace
@@ -146,40 +147,44 @@ selection (`>`) on `No, exit`, another directory or a parent of it, is no
 match: no key, and the start ends `blocked` once that screen has held still for
 2 s.
 
-## agy's session screen
+## agy's screen before an input
 
-`antigravitySessionScreen` reads `agy`'s session, which ends a start with no key
-before an Enter, and completes it after one. The text row above the last is the
-input line (`>`); the last is the footer:
+`antigravityScreenReading` (`lib/antigravity-screen.mjs`) is read before every
+key of `oats session input`, a scheduled wake and `oats session inspect` on an
+`agy` home (feature `session-input-screen-refusal`). It asks two questions
+only, whichever `agy` version drew the screen:
 
-- **idle:** the footer is `? for shortcuts`, then optionally a status row.
-  `agy` hides that hint while the input line holds a draft;
-- **working:** the footer is `esc to cancel`, then optionally a status row, and
-  the input line is empty or shows its mode's hint (`ANTIGRAVITY_INPUT_HINTS`:
-  auto, plan and accept-edits; the default mode shows nothing).
+- **Does a dialog ask for an option?** Any dialog marker anywhere on the screen
+  (`ANTIGRAVITY_DIALOG_MARKERS`: `↑/↓ Navigate`, the trust question, and the
+  permission dialog's `Requesting permission for:` and `Run this command?`)
+  reads `dialog`. An Enter would answer it with its preselected Yes.
+- **Is a person typing?** The input line is found by its structure: the lowest
+  run of rows between two rule rows (box-drawing characters only) whose first
+  text row is `>`, alone or followed by a space. Anything in that box but its
+  mode's hint (`ANTIGRAVITY_INPUT_HINTS`, or a hint in the same form, `<Name>
+  mode: … (shift+tab to cycle)`) reads `draft`. A line typed there would be
+  joined to it.
 
-Neither is read while the screen shows a dialog marker
-(`ANTIGRAVITY_DIALOG_MARKERS`: `↑/↓ Navigate`, the trust question, and the
-permission dialog's `Requesting permission for:` and `Run this command?`).
-After the Enter a dialog marker blocks at once.
+Anything else is typed: the input line is empty. Its reading is `idle` when the
+screen's last text row begins `? for shortcuts`, `working` when it begins `esc
+to cancel` (the line is queued as the next prompt), and `empty` for any other
+footer; inspect's `state` answers `idle`, `working` and `unknown` for them.
+Panels `agy` draws between rules below the input box (1.5.27's background
+tasks, `● …` rows) and its status fields are no condition. A screen with no
+dialog and no input box at all (an overlay such as `/tasks`, the sign-in frame,
+another program) is not recognised: nothing is typed, and readiness warns
+`antigravity-screen-unrecognized` until an input finds the box again.
 
-## agy's screen at delivery
+`antigravitySessionScreen` ends a start with no key before the trust question's
+Enter, and completes it after one, on the same reading: an empty input line and
+no dialog (`idle`, `working` or `empty`).
 
-`antigravityScreenReading` (`lib/antigravity-screen.mjs`) reads the same
-captures for `oats session input`, a scheduled wake and `oats session inspect`
-on an `agy` home (0.70.10, feature `session-input-screen-refusal`): `dialog`
-when any dialog marker shows; `draft` when the input line holds anything but
-its mode's hint, above `? for shortcuts`, `esc to cancel` or the status row
-alone (as `agy` draws it under a draft); `idle` and `working` with an empty
-input line, as above; anything else is unrecognised. Only `idle` and `working`
-are typed onto. Unlike the session screen at launch, `idle` here needs the
-input line empty: a draft above `? for shortcuts` is a draft.
-
-`antigravityPastedReading` is the second look, just before an input's Enter:
-`pasted` when the input box holds the input's text alone, whitespace aside,
-or `agy`'s placeholder for it (`[Pasted text #N +M lines]`, `[Pasted text #N
-K chars]`, seen live from `agy` 1.5.26 for 30 lines and 1500 characters),
-else the reading above.
+`antigravityPastedReading` is the second look, just before an input's Enter,
+and asks the same two questions of the same box: `pasted` when the box holds
+the input's text alone, whitespace aside, or `agy`'s placeholder for it
+(`[Pasted text #N +M lines]`, `[Pasted text #N K chars]`, seen live from `agy`
+1.5.26 for 30 lines and 1500 characters, and the same from 1.5.27), and no
+dialog's words show outside the box; else the reading above.
 
 ## Entries and captures
 
@@ -189,19 +194,32 @@ order, the selected one first) and `provenance` (`agyVersion`, `platform`,
 `capturedAt`, `source`). Loading refuses anything else.
 
 One entry today, `antigravity-workspace-trust-1`, from `agy` 1.5.26 on
-darwin-arm64. The captures are in `test/fixtures/launch-prompts/agy-*.txt`,
-hashed in `agy-provenance.json`: the question with no status row, a partial
-one, a full one and a wrapped path, at 80x24 and 120x40; the sign-in frame
-every start paints first; idle and working sessions; a draft, and one typed
-during a turn; the permission dialog for a shell command; and the question
-of a start through a symlink and of one under `$HOME`. They were taken with
-`tmux capture-pane -p` in a private tmux socket, in empty throwaway
-directories under `/private/tmp/oats-agy-fixture` (one under `$HOME`), with no
-key sent before the capture. Two have the account's row replaced
-(`person@example.com`), and the one under `$HOME` its host-specific prefix
-(`/Users/person/…`). A new agy
-wording is a new entry, recorded the same way, in a reviewed change; never
-widen the match.
+darwin-arm64, and the same words from `agy` 1.5.27 on linux-x64. The captures
+are in `test/fixtures/launch-prompts/agy-*.txt`, hashed in
+`agy-provenance.json`, both versions kept: both must read right.
+
+- **1.5.26, darwin-arm64:** the question with no status row, a partial one, a
+  full one and a wrapped path, at 80x24 and 120x40; the sign-in frame every
+  start paints first; idle and working sessions; a draft, and one typed during
+  a turn; the permission dialog for a shell command; and the question of a
+  start through a symlink and of one under `$HOME`. Taken in empty throwaway
+  directories under `/private/tmp/oats-agy-fixture` (one under `$HOME`). Two
+  have the account's row replaced (`person@example.com`), and the one under
+  `$HOME` its host-specific prefix (`/Users/person/…`).
+- **1.5.27, linux-x64:** the question at 121x40 and 80x24; idle, working and a
+  draft with no background tasks; the same with the background-tasks panel
+  (two tasks, the status fields grown to `· 2 task(s) · /tasks`), at 121x40
+  and 80x24; a draft typed during a turn; the permission dialog with and
+  without tasks; and a 3-line and a 30-line paste in the input box. Taken in
+  empty throwaway directories under `/tmp/oats-agy-fixture-1527.*`, in a
+  scratch session of their own. Those that show the account's row have its
+  address replaced (`person@example.com`).
+
+All were taken with `tmux capture-pane -p` in a private tmux socket, with no
+key sent before the capture but those the provenance names. A new agy wording
+of the trust question is a new entry, recorded the same way, in a reviewed
+change; never widen that match. A new agy panel or status field needs nothing:
+the input check reads only dialogs and the input box.
 
 # Resume-confirmation entries
 

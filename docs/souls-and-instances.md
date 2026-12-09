@@ -351,7 +351,8 @@ agy [--model <id>] [--dangerously-skip-permissions] -i 'Read TASK.md in this dir
   ([the agy entry](../lib/launch-prompt-fixtures/README.md#agys-workspace-trust-question)).
   `agy` then writes its own entry in `~/.gemini/antigravity-cli/settings.json`.
   The controller watches every tmux start of such a home: `agy`'s session
-  screen (idle, or a turn already running) ends the start with no key; any
+  screen (its empty input line between two rules, no dialog: idle, or a
+  turn already running) ends the start with no key; any
   other screen that holds still for 2 s ends it `blocked`, with no key, and
   the home is retained (`E_SPAWN_INCOMPLETE`, readiness `launch-prompt`), as
   for Claude ([launch prompt outcomes](execution-targets.md#launch-prompt-outcomes)).
@@ -366,34 +367,41 @@ agy [--model <id>] [--dangerously-skip-permissions] -i 'Read TASK.md in this dir
 - **What holds a keystroke** (0.70.10, feature
   `session-input-screen-refusal`). `agy` raises no claim for its dialogs, so
   an input to an `agy` tmux home reads `agy`'s visible screen first, under
-  the input's lock, before any key. It types only on `agy`'s idle screen
-  (an empty input line above `? for shortcuts`) or its working screen (`esc
-  to cancel`, an empty input line). A dialog (the permission dialog, the
-  trust question, any `↑/↓ Navigate` list), a draft in the input line, or a
-  screen the kernel doesn't recognise is refused `E_SESSION_PROMPT_OPEN`,
-  with nothing typed and `details.screen` naming it (`dialog`, `draft`,
-  `unrecognized`). The screen is read again just before the Enter: unless
-  `agy`'s input line then holds the input's text alone (or `agy`'s
-  placeholder for a long paste, `[Pasted text #N +M lines]` or `[Pasted
-  text #N K chars]`), or the screen is idle or working, no Enter is sent and
-  the input is refused `E_SESSION_PROMPT_OPEN` with `details.unsubmitted:
-  true`: the text was pasted and is left in the line, not submitted and not
-  cleared. Every input to that home is then refused (`draft`) until a
-  person answers the dialog and sends or clears the line; a caller that
-  sends its text again after the person sent the line delivers it twice.
+  the input's lock, before any key, and asks two questions only, whichever
+  `agy` version drew it (from 0.70.11): does a dialog ask for an option (the
+  permission dialog, the trust question, any `↑/↓ Navigate` list), and does
+  `agy`'s input line hold a person's draft? The input line is found by its
+  structure, the `>` row between two rules, wherever `agy` draws other
+  panels (1.5.27's background tasks sit between it and the footer). A
+  dialog, a draft, or a screen with no input line at all is refused
+  `E_SESSION_PROMPT_OPEN`, with nothing typed and `details.screen` naming it
+  (`dialog`, `draft`, `unrecognized`); an empty input line is typed onto,
+  whatever panels, status fields or footer `agy` shows. The screen is read
+  again just before the Enter: unless `agy`'s input line then holds the
+  input's text alone (or `agy`'s placeholder for a long paste, `[Pasted
+  text #N +M lines]` or `[Pasted text #N K chars]`), or is empty, no Enter
+  is sent and the input is refused `E_SESSION_PROMPT_OPEN` with
+  `details.unsubmitted: true`: the text was pasted and is left in the line,
+  not submitted and not cleared, so treat it as delivered to the line and
+  don't send it again. Every input to that home is then refused (`draft`)
+  until a person answers the dialog and sends or clears the line; a caller
+  that sends its text again after the person sent the line delivers it
+  twice. Without `unsubmitted`, nothing was typed: send it again later.
   That covers every caller of `oats session input`: a
   person's, a client's, and the host wake broker's mail and chat. A
   scheduled wake is held on it as on a claim (`held.screen`,
   [a held wake](schedules.md#a-held-wake)), and `oats session inspect`
   answers the screen as `state`: `idle`, `working` or `blocked` (a dialog
-  or a draft), `unknown` for anything else, with `wakeHold: "on-screen"`
+  or a draft), `unknown` for anything else (an empty line above a footer
+  `agy` isn't known to draw included), with `wakeHold: "on-screen"`
   ([Inspect, input and attach](execution-targets.md#inspect-input-and-attach)).
   The broker defers mail while the state is `working` or `blocked`; a chat
   typed mid-turn is queued by `agy` and run as the next prompt. When an
-  input finds a screen the kernel doesn't recognise, readiness warns
+  input finds no dialog and no input line, readiness warns
   `antigravity-screen-unrecognized` with the version the home's `agy`
-  answers: a new `agy` that draws its screens otherwise holds every input,
-  and says so, until its screens are recorded.
+  answers. (0.70.10 refused every screen not recorded from `agy` 1.5.26, so
+  `agy` 1.5.27's background-tasks panel and its longer status row held
+  every input; from 0.70.11 a new panel or status field holds nothing.)
 
 **What every Antigravity home shares.** `agy` has no switch for another
 configuration directory, so every Antigravity home shares the launching

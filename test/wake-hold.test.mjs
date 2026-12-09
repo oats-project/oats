@@ -455,13 +455,34 @@ test("an agy home's screen holds its wake as a claim does: the input's screen re
   assert.equal(j.tick("2026-09-07T10:03:00Z").action, "delivered");
   assert.deepEqual(j.inputs, ["hello"], "delivers once");
   assert.equal("held" in j.shown().lastRun, false);
-  // Refused just before its Enter: the wake's text is in agy's line, and the record says so.
+  // Refused just before its Enter: the wake's text is in agy's line, and the record says so. That
+  // ends the wake: its text stays in the line for the person's Enter, and it is never typed again
+  // (the person may send that line), so it is no longer pending.
   const pasted = deployment();
   boundary(pasted);
   const p = job(pasted);
-  p.io.input = () => { throw Object.assign(new Error("dev-1: agy showed a dialog just before the Enter"), { code: "E_SESSION_PROMPT_OPEN", details: { screen: "dialog", unsubmitted: true } }); };
-  assert.deepEqual(p.tick("2026-09-07T10:00:00Z").held, { since, claimReason: null, producer: null, screen: "dialog", unsubmitted: true });
+  let typed = 0;
+  p.io.input = () => { typed++; throw Object.assign(new Error("dev-1: agy showed a dialog just before the Enter"), { code: "E_SESSION_PROMPT_OPEN", details: { screen: "dialog", unsubmitted: true } }); };
+  const left = p.tick("2026-09-07T10:00:00Z");
+  assert.deepEqual([left.action, left.pending, left.held], ["skipped", false, { since, claimReason: null, producer: null, screen: "dialog", unsubmitted: true }]);
+  assert.match(left.reason, /stays there for the person's Enter, and is not typed again/);
   assert.deepEqual(heldRows(pasted)[0].data, { schedule: "w", since, claimReason: null, producer: null, screen: "dialog", unsubmitted: true });
+  assert.deepEqual([p.shown().lastRun.pending, p.shown().lastRun.held.unsubmitted], [false, true]);
+  p.io.input = (home, text) => { typed++; return { submitted: true, text }; };
+  for (const minute of ["10:01", "10:02", "10:03", "10:04"]) assert.equal(p.tick(`2026-09-07T${minute}:00Z`), undefined, `${minute}: nothing pending, nothing due`);
+  assert.equal(typed, 1, "the same wake is never typed twice");
+  assert.equal(p.tick("2026-09-07T10:05:00Z").action, "delivered", "the job's next due minute is a wake of its own");
+  // A hold that ends in an unsubmitted refusal ends the same way, its since kept.
+  const drafted = deployment();
+  boundary(drafted);
+  const q = job(drafted);
+  let refusal = { screen: "draft" };
+  q.io.input = () => { throw Object.assign(new Error("dev-1: refused"), { code: "E_SESSION_PROMPT_OPEN", details: refusal }); };
+  assert.equal(q.tick("2026-09-07T10:00:00Z").pending, true);
+  refusal = { screen: "draft", unsubmitted: true };
+  const ended = q.tick("2026-09-07T10:01:00Z");
+  assert.deepEqual([ended.action, ended.pending, ended.held], ["skipped", false, { since, claimReason: null, producer: null, screen: "draft", unsubmitted: true }]);
+  assert.equal(q.tick("2026-09-07T10:02:00Z"), undefined, "not typed again");
   // Any other refusal of a tmux input is no hold, as before.
   const other = deployment();
   boundary(other);
