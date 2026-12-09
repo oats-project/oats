@@ -6,12 +6,12 @@ host that comes from it.
 
 ## Upgrading to the latest version
 
-The latest version is **OATS 0.70.10** ([release notes](release-notes/v0.70.10.md)).
-The 0.70.10 Desktop accepts OATS CLIs `>=0.26.0`, tested through 0.70: the
+The latest version is **OATS 0.70.11** ([release notes](release-notes/v0.70.11.md)).
+The 0.70.11 Desktop accepts OATS CLIs `>=0.26.0`, tested through 0.70: the
 Desktop and the CLI can be upgraded [in either order](#either-order-works).
 
 **First, read the `## Upgrade` section of every release after yours, up to
-0.70.10,** in the [release notes](release-notes/): it says what to do before
+0.70.11,** in the [release notes](release-notes/): it says what to do before
 the CLI changes, and what else must change with it (the Desktop, another
 tool, a package pin). [Coming from an older version](#coming-from-an-older-version)
 names the releases that ask for more than the steps below. `oats version`
@@ -20,8 +20,8 @@ prints the version you have.
 Then, on each host:
 
 ```sh
-                                     # 0. where the Desktop is installed: Desktop 0.70.10, in either order
-npm install -g @awebai/oats@0.70.10   # 1. the CLI
+                                     # 0. where the Desktop is installed: Desktop 0.70.11, in either order
+npm install -g @awebai/oats@0.70.11   # 1. the CLI
 oats update                          # 2. in each deployment: the plan, then it asks before it runs
 oats doctor                          # 3. in the same deployment
 ```
@@ -220,6 +220,11 @@ of the Desktop and the CLI, and an optional package pin. A change a script
 must follow is in its release's Upgrade section whether or not it is listed
 here.
 
+- **[0.70.11](release-notes/v0.70.11.md#upgrade):** an input to an `agy`
+  home types on its empty input line whatever else `agy` draws, so wakes
+  reach `agy` 1.5.27 again; a scheduled wake refused after its text was
+  typed (`held.unsubmitted`) now ends with `pending: false`. Needs this
+  release on the machine that runs the session.
 - **[0.70.10](release-notes/v0.70.10.md#upgrade):** an `agy` home (harness
   `antigravity`) on tmux answers `idle`, `working` and `blocked` as its
   inspect `state` and `on-screen` as its `wakeHold`, and an input to it is
