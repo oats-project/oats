@@ -146,6 +146,46 @@ any tmux home, until it is cleared or the session starts again. The proposal bel
 
 What this doesn't cover is in section 6.
 
+**Revised in 0.70.11: two questions, not a recorded layout.** `agy` updated itself from 1.5.26 to
+1.5.27 on 9 December 2026 and drew a background-tasks panel (`● …` rows between rules) between the
+input box and the footer, and two more status fields (`· 2 task(s) · /tasks`). The 0.70.10 reading
+took the last two text rows as the input line and the footer and pinned the status row's shape, so
+every wake and input to every `agy` home was refused `antigravity-screen-unrecognized`. The decision:
+check neither the version nor the screen's layout, only the input state: is a person typing, or is
+agy asking for an option? So, as built in 0.70.11:
+
+- **Only two questions before any key, whichever `agy` drew the screen.** A dialog's words anywhere
+  (`dialog`), or text other than its mode's hint in `agy`'s input box (`draft`), refuse as before.
+  The input box is found by its structure: the lowest run of rows between two rule rows of the
+  screen's full rule width whose first text row is `>` (`antigravityInputBox`). A sent message in
+  the conversation has the same shape under a shorter rule (60 columns), so it is never taken for
+  the box when the box is not on the screen (in a pane of 60 columns or fewer it can be: it then
+  reads `draft`, which refuses). Panels below it, its status fields and its footer are no
+  condition: an empty input line is typed onto (`idle` and `working` where the footer is one `agy`
+  is known to draw, else `empty`, which inspect answers as `unknown`). A mode hint in `agy`'s form
+  (`<Name> mode: … (shift+tab to cycle)`) is read as a hint, so a new mode does not read as a draft.
+- **No input box at all refuses** (`unrecognized`): an overlay such as `/tasks`, the sign-in frame,
+  another program. An Enter there could pick something nobody saw; the wake waits and goes in once
+  the box is back. Readiness's `antigravity-screen-unrecognized` and inspect's `unknown` keep their
+  codes and meanings; their words now say "no dialog and no input line".
+- **The second look** asks the same two questions of the same box.
+- **A wake refused after its text was typed** (`held.unsubmitted`) ends: its text stays in `agy`'s
+  line for the person's Enter and is not typed again, since the person may send that line (one
+  delivery only). Any other held wake stays pending, without expiry, and is typed once at the first
+  tick that finds the input line empty again; one pending wake stands for every later due minute of
+  its job, so a draft left for hours costs one late wake, never a pile.
+- **Callers of `oats session input`:** `E_SESSION_PROMPT_OPEN` with `details.unsubmitted: true`
+  means delivered to the line, don't send again; without it, nothing was typed, send again later.
+  The aweb host wake broker's handling of that refusal (it pauses the home today) is aw's, outside
+  this repository.
+- **The trust question** is still matched exactly against recorded entries (a selector whose Enter
+  trusts a directory); only its status row may now hold `/` and any number of fields. 1.5.27 asks it
+  in the same words.
+
+Rejected: *recording 1.5.27's layout beside 1.5.26's.* It fixes today's screen and breaks at the
+next panel `agy` adds; the protection lives in the two questions, not in the layout.
+
+
 **Rejected:**
 
 - *Hook-built claims, as for Claude Code:* there is no event for a dialog, and nothing marks a

@@ -1,0 +1,40 @@
+
+      ▄▀▀▄        Antigravity CLI 1.5.27
+     ▀▀▀▀▀▀       person@example.com (Google AI Ultra)
+    ▀▀▀▀▀▀▀▀      Gemini 4 Neon (XHigh)
+   ▄▀▀    ▀▀▄     /tmp/oats-agy-fixture-1527.JeeeGe/home
+  ▄▀▀      ▀▀▄
+
+────────────────────────────────────────────────────────────
+> Start a background timer task of 45 minutes, and a background cron task that runs every 12 minutes and does nothing
+  but print ok. Then reply with one word: started.
+⣾  Targeting a 45-minute delay points to a one-shot duration parameter rather than a cron expression. Setting durat... 4s
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+>
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+esc to cancel                                                                                auto · Gemini 4 Neon · xhigh
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

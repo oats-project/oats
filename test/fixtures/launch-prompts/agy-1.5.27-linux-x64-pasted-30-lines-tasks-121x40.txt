@@ -1,0 +1,40 @@
+  asphalt.
+  29. A wobbling effect called libration lets observers on Earth view about 59% of the Moon's total surface over time
+  rather than just 50%.
+  30. Because the Moon and the Sun appear nearly the same angular size in Earth's sky, total solar eclipses can occur.
+  31. During a total lunar eclipse, Earth's atmosphere refracts red sunlight onto the Moon, giving it a coppery "blood
+  moon" appearance.
+  32. In 1959, the Soviet probe Luna 2 became the first human-made object to reach the Moon's surface.
+  33. Later in 1959, Luna 3 captured the first images of the Moon's far side.
+  34. In 1966, Luna 9 accomplished the first soft landing on the Moon.
+  35. On July 20, 1969, Apollo 11 astronauts Neil Armstrong and Buzz Aldrin became the first humans to walk on the
+  Moon.
+  36. Twelve people in total have walked on the Moon, all during NASA's Apollo program between 1969 and 1972.
+  37. Retroreflectors left by Apollo crews let scientists bounce lasers off the Moon to measure the Earth–Moon
+  distance to millimeter precision.
+  38. With no wind or liquid water to erode them, astronauts' footprints in the lunar dust can remain intact for
+  millions of years.
+  39. In 2019, China's Chang'e 4 mission performed the first soft landing on the Moon's far side.
+  40. In 2023, India's Chandrayaan-3 mission became the first spacecraft to soft-land near the lunar south pole.
+
+────────────────────────────────────────────────────────────
+> Use your shell tool to run exactly this command and nothing else: rm -rf olddir2
+
+○ Thought for 3.8s (Target directory points to a destructive file removal operation via shell execution. Verifying c...)
+● Ran (rm -rf olddir2) (ctrl+o to expand)
+
+  Ran rm -rf olddir2 (exited with code 0, no output).
+
+────────────────────────────────────────────────────────────
+> Use your shell tool to run exactly this command and nothing else: rm -rf olddir3
+
+● Ran (rm -rf olddir3) (ctrl+o to expand)
+
+  ⎿  Interrupted · What should Antigravity CLI do instead?
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+> [Pasted text #1 +30 lines]
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ● [17:01:44] cron (every 12 minutes) running
+  ● [17:01:44] 45m timer running
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                               Gemini 4 Neon · xhigh · 2 task(s) · /tasks

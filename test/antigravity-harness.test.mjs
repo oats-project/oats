@@ -165,7 +165,7 @@ test("A3: the question for another directory, or with anything else on the scree
     ["the selection on No", screen("trust-80x24").replace("> Yes, I trust this folder\n  No, exit", "  Yes, I trust this folder\n> No, exit"), WORKSPACE.home],
     ["a status row with an ordinal", screen("trust-80x24").replace("auto · Gemini 4 Hydrogen · xhigh", "1. Yes, I trust this folder"), WORKSPACE.home],
     ["a status row with a question", screen("trust-80x24").replace("auto · Gemini 4 Hydrogen · xhigh", "auto · Gemini? · xhigh"), WORKSPACE.home],
-    ["a status row of four fields", screen("trust-80x24").replace("auto · Gemini 4 Hydrogen · xhigh", "a · auto · Gemini 4 Hydrogen · xhigh"), WORKSPACE.home],
+    ["a status row with a >", screen("trust-80x24").replace("auto · Gemini 4 Hydrogen · xhigh", "> auto · Gemini 4 Hydrogen · xhigh"), WORKSPACE.home],
     ["two status rows", screen("trust-80x24").replace("auto · Gemini 4 Hydrogen · xhigh", "auto · xhigh\nauto · Gemini 4 Hydrogen · xhigh"), WORKSPACE.home],
     ["a notice above the question", `Update available\n${screen("trust-80x24")}`, WORKSPACE.home],
   ];
@@ -243,8 +243,20 @@ test("A3: the recognizers over every capture, and the entry's loader", () => {
     assert.equal(matchAntigravityTrust(screen(name), { workspace: WORKSPACE.home }), null, name);
   }
   assert.equal(antigravitySessionScreen(screen("working-80x24").replace("> Auto mode: edits & safe commands auto-approved (shift+tab to cycle)", "> half typed draft")), null, "a draft while a turn runs is no working screen");
-  for (const row of ["auto · Gemini 4 Hydrogen · xhigh", "Gemini 4 Hydrogen · xhigh", "accept-edits · Gemini 4.5 Pro (preview) · max"]) assert.equal(isAntigravityStatusRow(row), true, row);
-  for (const row of ["1. Yes", "auto · Gemini? · xhigh", "a · b · c · d", "> Yes", "↑/↓ Navigate · enter Confirm", "", "auto ·  · xhigh"]) assert.equal(isAntigravityStatusRow(row), false, row);
+  // agy 1.5.27 (linux-x64): the same question, and its session with the background-tasks panel.
+  const v27 = (name) => readFileSync(new URL(`agy-1.5.27-linux-x64-${name}.txt`, FIXTURES), "utf8");
+  const SCRATCH = "/tmp/oats-agy-fixture-1527.JeeeGe";
+  for (const [name, workspace] of [["trust-121x40", `${SCRATCH}/home`], ["trust-80x24", `${SCRATCH}/home2`]]) {
+    assert.equal(matchAntigravityTrust(v27(name), { workspace })?.id, "antigravity-workspace-trust-1", `1.5.27 ${name}`);
+    assert.equal(matchAntigravityTrust(v27(name), { workspace: `${SCRATCH}/other` }), null, `1.5.27 ${name}: another directory`);
+    assert.equal(antigravitySessionScreen(v27(name)), null, `1.5.27 ${name}`);
+  }
+  // Status fields grow (1.5.27's `· 2 task(s) · /tasks`): the question is still the question.
+  assert.equal(matchAntigravityTrust(screen("trust-80x24").replace("auto · Gemini 4 Hydrogen · xhigh", "auto · Gemini 4 Hydrogen · xhigh · 2 task(s) · /tasks"), { workspace: WORKSPACE.home })?.id, "antigravity-workspace-trust-1", "five status fields");
+  const sessions27 = { "idle-after-trust-121x40": "idle", "idle-tasks-121x40": "idle", "idle-tasks-80x24": "idle", "working-tasks-121x40": "working", "working-tasks-80x24": "working", "draft-tasks-121x40": null, "permission-tasks-121x40": null };
+  for (const [name, reading] of Object.entries(sessions27)) assert.equal(antigravitySessionScreen(v27(name)), reading, `1.5.27 ${name}`);
+  for (const row of ["auto · Gemini 4 Hydrogen · xhigh", "Gemini 4 Hydrogen · xhigh", "accept-edits · Gemini 4.5 Pro (preview) · max", "auto · Gemini 4 Neon · xhigh · 2 task(s) · /tasks", "a · b · c · d"]) assert.equal(isAntigravityStatusRow(row), true, row);
+  for (const row of ["1. Yes", "auto · Gemini? · xhigh", "> Yes", "↑/↓ Navigate · enter Confirm", "", "auto ·  · xhigh", "No, exit", "Gemini 4 Neon · 1. Yes"]) assert.equal(isAntigravityStatusRow(row), false, row);
 
   // Every capture is the file its provenance row hashes.
   const provenance = JSON.parse(readFileSync(new URL("agy-provenance.json", FIXTURES), "utf8"));

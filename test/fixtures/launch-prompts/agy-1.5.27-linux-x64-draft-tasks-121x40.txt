@@ -1,0 +1,40 @@
+
+      ▄▀▀▄        Antigravity CLI 1.5.27
+     ▀▀▀▀▀▀       person@example.com (Google AI Ultra)
+    ▀▀▀▀▀▀▀▀      Gemini 4 Neon (XHigh)
+   ▄▀▀    ▀▀▄     /tmp/oats-agy-fixture-1527.JeeeGe/home
+  ▄▀▀      ▀▀▄
+
+────────────────────────────────────────────────────────────
+> Start a background timer task of 45 minutes, and a background cron task that runs every 12 minutes and does nothing
+  but print ok. Then reply with one word: started.
+
+○ Thought for 24.1s (Initial plan requires setting both a one-shot timer and a recurring cron schedule simultaneousl...)
+● Scheduled 1 timer (2700s: 45-minute timer has elapsed.)
+● Scheduling 1 cron (*/12 * * * *: Do nothing but print ok.) (ctrl+o to expand)
+
+  started
+
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+> half typed draft
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ● [17:01:44] cron (every 12 minutes) running
+  ● [17:01:44] 45m timer running
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                        auto · Gemini 4 Neon · xhigh · 2 task(s) · /tasks
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

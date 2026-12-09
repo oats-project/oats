@@ -198,7 +198,7 @@ see the [official catalog](official-catalog.md) for current pins.
 | `provider-outside-oats` | a harness that runs in a provider home an operator stopped is reported: `outsideOats: {code: "running-outside-oats", backend, message}` on that home's `oats status --json` row and its `oats server roster --json` row, present only when it applies: a home an operator stopped ([`outsideOats`](#row-outside-oats)). The row's `running`, `runtimeState` and `sessionEnd` stay what OATS recorded. A home stopped with the host whose harness runs again has no key: it reads running, and the sweep adopts it. The provider's `stop` input carries `reason: "host"` for every stop of a recorded session after which the home stays stopped with the host: the host shutdown's, the stop after a failed resume notice of such a home, and the stop after an input that crossed a stop with the host; never a stop with `endpoint: null`. A row from a kernel or a host without the feature never carries the key, so its absence says nothing there. `oats instance upgrade` refuses such a home (`E_SESSION_RUNNING`). |
 | `launch-model-and-check-warnings` | a session provider's `check` is handed the model of the launch that is planned, `launch.model`, present only when the launch names one; and what a `ready` check warned of is relayed, one string per warning, in the `warnings` of `oats spawn --preview`, `oats launch-config preview --home`, and the answers of `oats spawn`, `oats session start` and `oats session restart` ([Relayed check warnings](#relayed-check-warnings)). The lines are text for a person: show them, never parse them. A kernel without the feature hands no model and drops those warnings; nothing else differs, so a client needs no gate, and a provider gates on it what it can judge only from the model | |
 | `status-activity` | the turn fact: `activity` (`"working"`, `"idle"` or `null`) on `oats status --json` instance rows and `oats server roster --json` rows, present only on a row whose session is there ([`activity`](#row-activity)). A tmux row reads it from the turn boundaries its harness's hooks write (oats.core for Claude Code, `@awebai/oats-pi` for pi; a Codex row reads `null`); a provider row carries its provider's answer, the optional `activity` key of `inspect` and `inspectMany` ([capabilities.md](capabilities.md#inspect-and-inspectmany)). Display only: no act reads it. A row from a kernel or a host without the feature never carries the key, so its absence says nothing there. |
-| `session-input-screen-refusal` | `oats session input` to an `agy` home (harness `antigravity`) on tmux types only on `agy`'s idle or working screen, read before any key; a dialog, a draft or an unrecognised screen is refused `E_SESSION_PROMPT_OPEN` with `details.screen` `dialog`, `draft` or `unrecognized`, nothing typed; read again just before the Enter, anything but the paste alone (or `agy`'s placeholder for it) sends no Enter and adds `details.unsubmitted: true`: the text was pasted and left in the line ([Input](#input)). A scheduled wake is held on it (`held.screen`, [A held wake](schedules.md#a-held-wake)); `session inspect` answers such a home's `state` as `idle`, `working`, `blocked` or `unknown`, with `wakeHold: "on-screen"` ([Inspect, input and attach](execution-targets.md#inspect-input-and-attach)); readiness warns `antigravity-screen-unrecognized` (`required: false`, `producer: "antigravity screen"`, `agyVersion`) after an input found a screen it doesn't recognise. On a kernel without the feature such an input is typed onto whatever `agy` shows, and inspect answers `unknown` | |
+| `session-input-screen-refusal` | `oats session input` to an `agy` home (harness `antigravity`) on tmux types only on `agy`'s empty input line (from 0.70.11 found by its structure, whatever else `agy` draws; 0.70.10 also required a recorded idle or working screen), read before any key; a dialog, a draft or a screen with no input line is refused `E_SESSION_PROMPT_OPEN` with `details.screen` `dialog`, `draft` or `unrecognized`, nothing typed; read again just before the Enter, anything but the paste alone (or `agy`'s placeholder for it) sends no Enter and adds `details.unsubmitted: true`: the text was pasted and left in the line ([Input](#input)). A scheduled wake is held on it (`held.screen`, [A held wake](schedules.md#a-held-wake)); `session inspect` answers such a home's `state` as `idle`, `working`, `blocked` or `unknown`, with `wakeHold: "on-screen"` ([Inspect, input and attach](execution-targets.md#inspect-input-and-attach)); readiness warns `antigravity-screen-unrecognized` (`required: false`, `producer: "antigravity screen"`, `agyVersion`) after an input found no dialog and no input line. On a kernel without the feature such an input is typed onto whatever `agy` shows, and inspect answers `unknown` | |
 | `session-input-permission-refusal` | `oats session input` to a tmux home whose session holds a `permission` claim is refused `E_SESSION_PROMPT_OPEN`, with nothing typed, as a session provider refuses it ([Input](#input)). On a kernel without the feature that input is typed and its Enter answers the prompt, so read the code as "a prompt is open, nothing was sent" for a tmux home only where the feature is listed, and never where `details.unsubmitted` is `true` (an `agy` home: the text was pasted, feature `session-input-screen-refusal`) | |
 | `wake-starts-provider-home` | a due `wake` starts a home on a session provider that OATS stopped, at its due minute, in a new session, as it starts a stopped tmux home; its message is delivered once the session runs ([schedules.md](schedules.md#kinds)). The run's record is a tmux start's (`action: "started"`, then `delivered`), with no new field. A kernel without the feature never starts such a home: the run stays `skipped`, `errorCode: "E_SESSION_NOT_RUNNING"`, until a person starts it. A client that tells a person what a wake to a provider home will do reads this feature | |
 | `launch-choices` | provider-declared launch choices: `--launch-choice <name>=<value>` (repeatable) on `oats spawn`, `oats session start` and `oats session restart`, for a name the home's session provider declares in its manifest (`sessionProviders.<name>.launchChoices`); refused `E_BAD_ARGS`, never dropped, for any other name, on a tmux home, and for a recorded choice the provider no longer declares ([Launch choices](#launch-choices-feature-launch-choices)). No answer gains a key: a recorded choice is in no row, receipt or inspect answer. A routed command with the flag needs the host's feature (`E_REMOTE_INCOMPATIBLE`, nothing sent). `launchOptions` in the probe is the kernel's own list and is unchanged | |
@@ -5284,7 +5284,8 @@ oats instance events <instance> [--limit <n>] [--since <iso>] [--home <abs>] [--
   among them, adds its own; older clients read it as an unknown kind),
   `recomposed` (from earlier kernels), `waiting` (0.40: a producer's claim,
   [Waiting on you](#waiting-on-you)), `wake-held` (feature `wake-hold`: a
-  scheduled wake began to hold, one row per hold, `data: {schedule, since,
+  scheduled wake began to hold, one row per hold; from 0.70.11, on an `agy`
+  home, also a wake whose first run ended `unsubmitted`, which holds no more, `data: {schedule, since,
   claimReason, producer, unreadable?, screen?, unsubmitted?}` as in [A held
   wake](schedules.md#a-held-wake); it carries no `waitingOnYou` and is never a
   claim, and a retiring home's row goes to the workspace log only),
@@ -8326,8 +8327,11 @@ mail and chat deliveries are refused the same way. What a caller does with
 the refusal (`E_SESSION_PROMPT_OPEN`, or the wait's
 `E_SESSION_INPUT_FAILED`) is its own: both say nothing was sent, so sending
 again later is safe, unless `details.unsubmitted` is `true` (an `agy` home,
-below: the text was pasted and left in its input line); the kernel does not say what the aweb broker does with
-one (see oats.aweb). A scheduled
+below: the text was pasted and left in its input line). **A caller of `oats
+session input` reads `E_SESSION_PROMPT_OPEN` so: with `details.unsubmitted:
+true`, treat it as delivered to the line and don't send it again; without it,
+nothing was typed, so send it again later.** The kernel does not say what the
+aweb broker does with one (see oats.aweb). A scheduled
 wake already holds while a claim stands and does not reach it; should a
 prompt open right then, its delivery stays pending, as for every refused
 input. A trigger sends no input (it spawns). `--server` does not route
@@ -8338,24 +8342,30 @@ input, so no server route meets it. The Desktop and the TUI do not call
 `session-input-screen-refusal`, 0.70.10). `agy` (harness `antigravity`)
 raises no claim for its dialogs, so an input to an `agy` home on tmux reads
 the agent's pane's visible screen under the input lock, after the claims and
-before any key, the Enter for a leftover paste (above) included. It types
-only on `agy`'s idle screen or its working screen, each with an empty input
-line. Anything else is refused `E_SESSION_PROMPT_OPEN`, nothing typed, with
-`details: {screen}`:
+before any key, the Enter for a leftover paste (above) included, and asks two
+questions only, whichever `agy` version drew the screen (from 0.70.11): does
+a dialog ask for an option, and does `agy`'s input line hold a person's
+draft? The input line is found by its structure, the `>` row between two
+rules as wide as the screen's widest rule (the lowest such box; a sent message
+in the conversation sits under a shorter rule), wherever `agy` draws other
+panels around it.
+Anything else is typed: the line is empty, whatever panels, status fields or
+footer `agy` shows. A dialog, a draft, or a screen with no input line at all
+is refused `E_SESSION_PROMPT_OPEN`, nothing typed, with `details: {screen}`:
 
 | `screen` | The pane shows |
 |---|---|
 | `dialog` | a dialog's words: the permission dialog, the trust question, any `↑/↓ Navigate` list. Its Enter would confirm the preselected Yes. The words read so anywhere on the screen, a sent or quoted line in `agy`'s transcript included (`agy` echoes each sent line), until they scroll off; nothing the kernel does scrolls them, so a person or the agent's own work has to |
 | `draft` | text in `agy`'s input line that isn't its mode's hint: a person's draft, which the input would join and submit |
-| `unrecognized` | none of the screens recorded from `agy` 1.5.26: the refusal fails closed, and readiness warns `antigravity-screen-unrecognized` with the version the home's `agy` answers |
+| `unrecognized` | no dialog and no input line: an overlay such as `/tasks`, the sign-in frame, another program. Nothing is typed where it can't be seen, and readiness warns `antigravity-screen-unrecognized` with the version the home's `agy` answers. 0.70.10 also refused here any screen not recorded from `agy` 1.5.26, `agy` 1.5.27's background-tasks panel and status fields included |
 
 **Then, just before the Enter,** the screen is read again, once the paste has
 settled. It takes the Enter only while `agy`'s input box holds the input's
 text alone, all whitespace aside, or `agy`'s placeholder for a long paste
 (`[Pasted text #N +M lines]` for M lines, `[Pasted text #N K chars]` for K
-characters), or the screen is idle or working. Anything else (a dialog that
+characters), and no dialog shows outside it, or the input line is empty. Anything else (a dialog that
 opened during the paste's settle, a person's keys joined to the paste, a
-screen the kernel doesn't recognise) sends no Enter, and the input is refused
+screen with no input line) sends no Enter, and the input is refused
 `E_SESSION_PROMPT_OPEN` with `details: {screen, unsubmitted: true}`.
 **`unsubmitted: true` means the text was pasted and not submitted:** it is
 left in `agy`'s input line, never cleared, so this is not "nothing was sent".
@@ -9098,9 +9108,12 @@ oats schedule update <id> --description=<text> [--dir <d>] --json
   - `held?` (feature `wake-hold`): on a wake held by a claim, `{since,
     claimReason, producer, unreadable?}`, or by an `agy` home's screen
     (feature `session-input-screen-refusal`), `{since, claimReason: null,
-    producer: null, screen, unsubmitted?}` (`unsubmitted: true` on the run
-    whose text was pasted and left in `agy`'s input line), beside `reason: "waiting-on-you"`
-    and `pending: true`. `pendingWake` then carries `heldSince`. A later run of
+    producer: null, screen, unsubmitted?}`, beside `reason: "waiting-on-you"`
+    and `pending: true`. `pendingWake` then carries `heldSince`. The one
+    exception, from 0.70.11: the run with `unsubmitted: true` (its text was
+    pasted and left in `agy`'s input line) ended the wake, so it has `pending:
+    false`, no `pendingWake`, and its own `reason` (its text stays in the line
+    for the person's Enter and is not typed again). A later run of
     the same record that isn't held keeps neither `held` nor that `reason`
     ([A held wake](schedules.md#a-held-wake)).
 - `nextDue` is "when it next runs" in every row (`null` when another host
