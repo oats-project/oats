@@ -491,6 +491,28 @@ sends as one bracketed paste when the program asked for it; right-click ›
 Paste does the same, and so does middle-click on Linux, which pastes the
 primary selection a drag sets.
 
+Super+C and Super+V copy and paste in a terminal on Omarchy. Omarchy's
+universal clipboard sends Super+C and Super+V to a window as Ctrl+C and
+Ctrl+V, unless Hyprland tags the window as a terminal (a terminal gets
+Ctrl+Shift+C and Ctrl+Shift+V). The Desktop's window has no such tag, so
+before this an agent's terminal got the interrupt from Super+C, which stopped
+the agent, and a Ctrl+V byte from Super+V. The event the compositor sends has
+no Super in it, but Super's own press and release reach the window. So on
+Linux the window tracks Super (`renderer/super-clipboard.mjs`), and in a
+terminal a Ctrl+C or a Ctrl+V that arrives while Super is held is Super's:
+- **Super+C copies the selection** as Ctrl+Shift+C does. With nothing
+  selected it does nothing, and it never sends the interrupt.
+- **Super+V is Chromium's own paste** into the terminal's input, as
+  Ctrl+Shift+V is. An image on the clipboard is attached as a file, as with
+  Ctrl+Shift+V.
+- **No action takes either chord,** whatever is bound to Ctrl+C or Ctrl+V.
+- **A Ctrl+C or a Ctrl+V pressed without Super is the program's,** as before.
+  If Super's release never reaches the window, the next key pressed without
+  Super (Ctrl itself counts) ends the held state, and so does the window
+  losing focus. A real Ctrl+C is therefore never read as a copy.
+Super+X, which Omarchy sends as Ctrl+X, still reaches the program. Outside a
+terminal, Ctrl+C and Ctrl+V are the page's own copy and paste, as before.
+
 Scroll back in a terminal (#1502). A pane on this computer scrolls back with
 the wheel or touchpad, Shift+PgUp, or Ctrl+B then `[`. A pane on another
 machine runs that machine's viewer, which has Shift+PgUp and Ctrl+B `[` from
@@ -1284,7 +1306,7 @@ the rig). "Fixed" marks a gap this change closed.
 | Sidebar width (the handle on the sidebar's right edge: a vertical `separator` labelled "Sidebar width", `aria-valuenow`, `-valuemin` and `-valuemax` in px; the split separator's resizer, its hover and focus the accent fill) | Tab, after the foot's ? (the last stop of the sidebar); F6 from it goes on to Main, Shift+F6 back to the roster | ←/→ narrow and widen it by 8px, Shift+←/→ by 32px; Home and End go to 240px and to the most the window allows (480px, or 45% of a narrower window); Enter or a double-click go back to 288px, as **Sidebar: reset width** does; a drag with the pointer. The width is remembered on this computer and kept while the sidebar is hidden |
 | Show sidebar (start of the main area's top bar, while the sidebar is hidden or in focus mode) | Tab, first in the Main region; hiding the sidebar moves focus to it | Enter/Space: `sidebar.toggle` (leaves focus mode too), focus back on the roster's current row (on an empty roster, New agent) |
 | Tab bar | One roving stop per tablist (per group when split); F6 (main). Tabs shrink to fit (spec F); the active tab is scrolled fully into view in its own strip on every activation, close and strip resize, and a focused control is revealed in its strip, never by scrolling an ancestor | Left/Right/Home/End select; Delete closes the focused tab, and the keymap's `tabs.close` (⌘W / Alt+W, rebindable; the close button's tooltip names it) closes the active one; Ctrl+Tab, Alt+→/← (⌥⌘→/←) and go-to-tab (each tab shows its number) from anywhere in the tab layer, a terminal included, **keeping focus in the content (fixed: fell to `<body>`)** |
-| Terminal | Enter on its roster row; F6 (main) | Every key reaches the program except the terminal-allowlisted chords; ⇧⌘F6 / Ctrl+Shift+F6 leaves for the next region; ⌘C / Ctrl+Shift+C copy the selection and ⌘V / Ctrl+Shift+V paste |
+| Terminal | Enter on its roster row; F6 (main) | Every key reaches the program except the terminal-allowlisted chords; ⇧⌘F6 / Ctrl+Shift+F6 leaves for the next region; ⌘C / Ctrl+Shift+C copy the selection and ⌘V / Ctrl+Shift+V paste (on Omarchy, Super+C and Super+V too) |
 | Tab close buttons | Tab | Enter |
 | Split right / down (the only buttons after the tabs: closing the split and the instance panel are on their chords and the palette) | Tab (shown for a terminal) | Enter; their chords |
 | Split separator | Tab | Arrows resize, Home/End to the ends, **Enter resets to even (fixed: double-click only)** |

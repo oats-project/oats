@@ -35,7 +35,7 @@ import { createFocusPlaces, isTransit } from "./focus-place.mjs";
 import { createFileOpener } from "./open-file.mjs";
 import {
   registerAction, setActiveContexts, getBinding, onKeymapChange, formatChord, handleKeydown, matchEvent, runAction, keymapConflicts, pickerCycleDirection,
-  paletteGroupDirection, paletteGroupHint,
+  paletteGroupDirection, paletteGroupHint, letThrough,
   listActions, readKeyboardLayout, SIDEBAR_KEYS, SIDEBAR_DELETE, DESKTOP_LEADER, LEADER_CHOICES, setChordFamily,
 } from "./keybindings.mjs";
 import { createChordFamily } from "./chord-family.mjs";
@@ -65,6 +65,7 @@ import { createTerminalTab, terminalOptions, fitTerminal, createGlyphRenderer, h
 import { createSidebarWidth } from "./sidebar-width.mjs";
 import { createTerminalAtlasRecovery } from "./terminal-atlas-recovery.mjs";
 import { attachClipboardWrite, attachSelectionCopy, copyTerminalSelection } from "./terminal-clipboard.mjs";
+import { superClipboardKey, trackSuperKey } from "./super-clipboard.mjs";
 import { attachTerminalMouse } from "./terminal-mouse.mjs";
 import { createTabChrome, tabKeyAction, focusAfterLastTab, tabNameTailStart, setTabTitle } from "./tab-a11y.mjs";
 import { numberTabStrips } from "./tab-numbers.mjs";
@@ -2668,6 +2669,12 @@ async function openTerminalTabInner(inst, ws, key, owns, notify = (msg) => alert
     // the action runs once on keydown, and every phase of a matched chord
     // is claimed so no control byte leaks to the attached program.
     interceptKey: (ev) => {
+      // Omarchy's Super+C and Super+V reach this window as Ctrl+C and Ctrl+V (super-clipboard.mjs). Neither reaches the
+      // program: Super+C copies the selection, as Ctrl+Shift+C does, and Super+V is left to Chromium's own paste into
+      // xterm's input, as Ctrl+Shift+V is (an image goes on to terminal-attachments.mjs). No action takes either.
+      if (superClipboardKey(ev, superKey?.held(), {
+        copy: () => copyTerminalSelection(term, writeClipboard, clipboardRefused), letThrough,
+      })) return true;
       if (!matchEvent(ev, { insideTerminal: true })) return false;
       if (ev.type === "keydown") handleKeydown(ev, { insideTerminal: true });
       return true;
@@ -3249,6 +3256,9 @@ const sidebarWidth = createSidebarWidth({ doc: document, win: window, hold: hold
 // Terminal copies (#672). Each open terminal tab's xterm, by its wrap, for terminal.copySelection.
 const terminalSelections = new Map();
 const writeClipboard = text => navigator.clipboard.writeText(text);
+/** Whether Super is held in this window, on Linux only: Omarchy's Super+C and Super+V arrive in a terminal as Ctrl+C
+ * and Ctrl+V while it is (super-clipboard.mjs). Elsewhere null, and no Ctrl chord is read as Super's. */
+const superKey = navigator.platform.includes("Linux") ? trackSuperKey(window) : null;
 const clipboardRefused = error => notifications.notify("Couldn't copy to the clipboard.", { detail: String(error?.message || error) });
 /** An OSC 52 write the clipboard refused. tmux sends its copies to every client showing the pane, and the
  * clipboard refuses a write from an unfocused window, so a copy made in another terminal would stack
