@@ -159,8 +159,12 @@ only, whichever `agy` version drew the screen:
   permission dialog's `Requesting permission for:` and `Run this command?`)
   reads `dialog`. An Enter would answer it with its preselected Yes.
 - **Is a person typing?** The input line is found by its structure: the lowest
-  run of rows between two rule rows (box-drawing characters only) whose first
-  text row is `>`, alone or followed by a space. Anything in that box but its
+  run of rows between two rule rows (box-drawing characters only) as wide as
+  the screen's widest rule, whose first text row is `>`, alone or followed by a
+  space. A sent message in `agy`'s conversation is a `> ` row under a shorter
+  rule (60 columns), so it is never taken for the box when the box is gone; in
+  a pane of 60 columns or fewer it can be, and then reads `draft`, which
+  refuses. Anything in that box but its
   mode's hint (`ANTIGRAVITY_INPUT_HINTS`, or a hint in the same form, `<Name>
   mode: … (shift+tab to cycle)`) reads `draft`. A line typed there would be
   joined to it.

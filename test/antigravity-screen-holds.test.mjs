@@ -1,8 +1,8 @@
 // What holds an automated keystroke to an agy home (harness `antigravity`; section 2 of
 // docs/design/2026-12-08-antigravity-harness.md): agy raises no claim for its dialogs, so an input
-// reads its screen first. `oats session input` types only on agy's idle or working screen (B1-B3,
-// feature session-input-screen-refusal), `oats session inspect` answers that screen as `state` with
-// `wakeHold: "on-screen"`, and readiness names a screen the kernel does not recognise
+// reads its screen first. `oats session input` types only on agy's empty input line, whatever else
+// agy draws (B1-B3, feature session-input-screen-refusal), `oats session inspect` answers that screen as `state` with
+// `wakeHold: "on-screen"`, and readiness names a screen with no dialog and no input line
 // (`antigravity-screen-unrecognized`). The screens are real captures of agy 1.5.26 and 1.5.27
 // (test/fixtures/launch-prompts/agy-*, agy-provenance.json): both versions must read right. The CLI runs for real against a fake
 // tmux on its PATH that shows one of them: every paste and every Enter is a line of its log.
@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
-import { antigravityInspectState, antigravityScreenReading } from "../lib/antigravity-screen.mjs";
+import { antigravityInputBox, antigravityInspectState, antigravityScreenReading } from "../lib/antigravity-screen.mjs";
 import { KERNEL_FEATURES, SESSION_INPUT_SCREEN_REFUSAL_FEATURE } from "../lib/kernel-features.mjs";
 import { v2Deployment } from "./helpers/v2-deployment.mjs";
 
@@ -41,6 +41,14 @@ const READINGS = {
   "1.5.27/idle-after-trust-121x40": "idle", "1.5.27/idle-80x24": "idle", "1.5.27/idle-tasks-121x40": "idle", "1.5.27/idle-tasks-80x24": "idle",
   "1.5.27/working-121x40": "working", "1.5.27/working-tasks-121x40": "working", "1.5.27/working-tasks-80x24": "working",
 };
+// Screens with agy's conversation on them and no input box: an overlay in place of the box, and a
+// dialog agy words in a way no marker knows. Neither is a draft: nothing OATS recognises.
+const NO_BOX_DIR = mkdtempSync(join(tmpdir(), "oats-agy-nobox-"));
+process.on("exit", () => rmSync(NO_BOX_DIR, { recursive: true, force: true }));
+const NO_BOX = [
+  ["an overlay in place of the box", readFileSync(capture("1.5.27/idle-tasks-80x24"), "utf8").replace(/^─+\n>\s*\n─+\n/m, "  an overlay of agy's\n")],
+  ["a dialog worded otherwise", readFileSync(capture("1.5.27/permission-tasks-121x40"), "utf8").replace("Requesting permission for:", "Asking leave to run:").replace("Run this command?", "Go ahead?").replace("↑/↓ Navigate", "up/down move")],
+].map(([label, text]) => { const file = join(NO_BOX_DIR, `${label.replace(/\W+/g, "-")}.txt`); writeFileSync(file, text); return [label, file]; });
 const recorded = () => readdirSync(FIXTURES).filter((f) => f.startsWith("agy-") && f.endsWith(".txt"))
   .map((f) => f.startsWith("agy-1.5.27-linux-x64-") ? `1.5.27/${f.slice("agy-1.5.27-linux-x64-".length, -4)}` : f.startsWith("agy-1.5.26-darwin-arm64-") ? f.slice("agy-1.5.26-darwin-arm64-".length, -4) : f).sort();
 
@@ -60,8 +68,13 @@ test("agy's recorded screens, 1.5.26's and 1.5.27's, read as dialog, draft, idle
   assert.equal(antigravityScreenReading(screen("1.5.27/idle-tasks-121x40").replace("· 2 task(s) · /tasks", "· 2 task(s) · /tasks · 3 agents · ⚡ fast")), "idle", "a status field of new characters");
   const panel = screen("1.5.27/working-tasks-121x40").replace(/^(\s*● \[17:01:44\] 45m timer running.*)$/m, "$1\n─────\n  ⚑ a new panel of agy's\n  > not the input line");
   assert.equal(antigravityScreenReading(panel), "working", "another panel between rules below the box");
-  for (const text of ["", "\n\n", "some other program\n$ ", idle.replace(/^>\s*$/m, "")]) {
+  for (const text of ["", "\n\n", "some other program\n$ ", idle.replace(/^>\s*$/m, ""), ...NO_BOX.map(([, file]) => readFileSync(file, "utf8"))]) {
     assert.equal(antigravityScreenReading(text), null, `no dialog and no input box: ${JSON.stringify(text.slice(-40))}`);
+  }
+  // A sent message in the conversation (a 60-column rule above its `> ` row) is never the input box,
+  // even where the box is gone: the box's rules span the screen's widest rule.
+  for (const name of ["permission-80x24", "1.5.27/permission-80x24", "1.5.27/permission-tasks-121x40"]) {
+    assert.equal(antigravityInputBox(screen(name)), null, `${name}: the last sent message is no input box`);
   }
   assert.deepEqual(["dialog", "draft", "idle", "working", "empty", null].map(antigravityInspectState), ["blocked", "blocked", "idle", "working", "unknown", "unknown"]);
   assert.equal(SESSION_INPUT_SCREEN_REFUSAL_FEATURE, "session-input-screen-refusal");
@@ -135,7 +148,8 @@ const refused = (fx, r, screenWord, label) => {
 test("B1: an input to an antigravity home whose screen shows no dialog and no input line is refused E_SESSION_PROMPT_OPEN, nothing typed: no paste, no Enter", (t) => {
   const fx = inputFixture(t);
   const other = join(fx.base, "other.txt");
-  for (const [label, file] of [["agy signing in", capture("signing-in-80x24")], ["another program", other], ["a blank screen", join(fx.base, "blank.txt")]]) {
+  const screens = [["agy signing in", capture("signing-in-80x24")], ["another program", other], ["a blank screen", join(fx.base, "blank.txt")], ...NO_BOX];
+  for (const [label, file] of screens) {
     writeFileSync(other, "some other program\n$ \n");
     writeFileSync(join(fx.base, "blank.txt"), "\n\n\n");
     const r = fx.run("hello", file);
@@ -143,7 +157,7 @@ test("B1: an input to an antigravity home whose screen shows no dialog and no in
     assert.match(r.envelope.error.message, /none OATS recognises: it shows neither agy's input line .* nor a dialog.*antigravity-screen-unrecognized/, label);
     assert.deepEqual(fx.lastRead().reading, null, `${label}: the read is recorded for readiness`);
   }
-  assert.deepEqual(fx.seen(), ["read", "read", "read"], "each input read the screen, and typed nothing");
+  assert.deepEqual(fx.seen(), screens.map(() => "read"), "each input read the screen, and typed nothing");
 });
 
 test("B2: the permission dialog, the trust question and a draft in the input line are refused the same way, nothing typed", (t) => {
@@ -239,12 +253,13 @@ test("just before the Enter, the input box holding the text alone or agy's place
     ["a person's keys joined to it", "hello", "> hello and more", "draft"],
     ["a placeholder of another size", many, "> [Pasted text #1 +29 lines]", "draft"],
     ["a screen with no input line", "hello", null, "unrecognized"],
+    ["no input box, the last sent message the paste's very text", "Use your shell tool to run exactly this command and nothing else: rm -rf olddir3", NO_BOX[0][1], "unrecognized"],
     ["1.5.27's rows with one more joined", "first pasted line\nsecond pasted line\n", "1.5.27/pasted-3-lines-tasks-121x40", "draft"],
     ["a dialog's words outside the input box", "hello", dialogBeside, "dialog"],
   ]) {
     // A home of its own each: the text it leaves pasted is the next input's to find.
     const fy = inputFixture(t);
-    const file = after === dialogBeside ? after : after?.startsWith("1.5.27/") ? capture(after) : after ? holding(fy, `no-${label.replace(/\W+/g, "-")}`, after) : capture("signing-in-80x24");
+    const file = after === dialogBeside || after === NO_BOX[0][1] ? after : after?.startsWith("1.5.27/") ? capture(after) : after ? holding(fy, `no-${label.replace(/\W+/g, "-")}`, after) : capture("signing-in-80x24");
     const r = fy.run(text, idle, file);
     assert.deepEqual([r.status, r.envelope.error.code, r.envelope.error.details], [1, "E_SESSION_PROMPT_OPEN", { screen: word, unsubmitted: true }], label);
     assert.deepEqual(fy.seen(), ["read", "paste", "read"], `${label}: no Enter`);

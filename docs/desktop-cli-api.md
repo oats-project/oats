@@ -5284,7 +5284,8 @@ oats instance events <instance> [--limit <n>] [--since <iso>] [--home <abs>] [--
   among them, adds its own; older clients read it as an unknown kind),
   `recomposed` (from earlier kernels), `waiting` (0.40: a producer's claim,
   [Waiting on you](#waiting-on-you)), `wake-held` (feature `wake-hold`: a
-  scheduled wake began to hold, one row per hold, `data: {schedule, since,
+  scheduled wake began to hold, one row per hold; from 0.70.11, on an `agy`
+  home, also a wake whose first run ended `unsubmitted`, which holds no more, `data: {schedule, since,
   claimReason, producer, unreadable?, screen?, unsubmitted?}` as in [A held
   wake](schedules.md#a-held-wake); it carries no `waitingOnYou` and is never a
   claim, and a retiring home's row goes to the workspace log only),
@@ -8345,7 +8346,9 @@ before any key, the Enter for a leftover paste (above) included, and asks two
 questions only, whichever `agy` version drew the screen (from 0.70.11): does
 a dialog ask for an option, and does `agy`'s input line hold a person's
 draft? The input line is found by its structure, the `>` row between two
-rules (the lowest such box), wherever `agy` draws other panels around it.
+rules as wide as the screen's widest rule (the lowest such box; a sent message
+in the conversation sits under a shorter rule), wherever `agy` draws other
+panels around it.
 Anything else is typed: the line is empty, whatever panels, status fields or
 footer `agy` shows. A dialog, a draft, or a screen with no input line at all
 is refused `E_SESSION_PROMPT_OPEN`, nothing typed, with `details: {screen}`:
@@ -9105,9 +9108,12 @@ oats schedule update <id> --description=<text> [--dir <d>] --json
   - `held?` (feature `wake-hold`): on a wake held by a claim, `{since,
     claimReason, producer, unreadable?}`, or by an `agy` home's screen
     (feature `session-input-screen-refusal`), `{since, claimReason: null,
-    producer: null, screen, unsubmitted?}` (`unsubmitted: true` on the run
-    whose text was pasted and left in `agy`'s input line), beside `reason: "waiting-on-you"`
-    and `pending: true`. `pendingWake` then carries `heldSince`. A later run of
+    producer: null, screen, unsubmitted?}`, beside `reason: "waiting-on-you"`
+    and `pending: true`. `pendingWake` then carries `heldSince`. The one
+    exception, from 0.70.11: the run with `unsubmitted: true` (its text was
+    pasted and left in `agy`'s input line) ended the wake, so it has `pending:
+    false`, no `pendingWake`, and its own `reason` (its text stays in the line
+    for the person's Enter and is not typed again). A later run of
     the same record that isn't held keeps neither `held` nor that `reason`
     ([A held wake](schedules.md#a-held-wake)).
 - `nextDue` is "when it next runs" in every row (`null` when another host
