@@ -62,6 +62,15 @@ test("agy's recorded screens, 1.5.26's and 1.5.27's, read as dialog, draft, idle
   assert.equal(antigravityScreenReading(screen("1.5.27/idle-tasks-121x40").replace(/^>\s*$/m, "> a draft")), "draft", "a draft above the tasks panel");
   assert.equal(antigravityScreenReading(idle.replace(/^>\s*$/m, "> Review mode: edits shown first (shift+tab to cycle)")), "idle", "a mode hint in agy's form is no draft");
   assert.equal(antigravityScreenReading(idle.replace(/^>\s*$/m, "> review mode: (shift+tab to cycle) please")), "draft", "text that only resembles one is");
+  // A narrow pane: agy cuts its hint short with `...` (1.5.29 in 67 columns, seen live) or wraps it
+  // over rows. Either is still the hint, whatever the version; a draft that ends in `...` is not.
+  assert.equal(antigravityScreenReading(idle.replace(/^>\s*$/m, "> Auto mode: edits & safe commands auto-approved (shift+tab to ...")), "idle", "the auto hint cut short with ...");
+  assert.equal(antigravityScreenReading(idle.replace(/^>\s*$/m, "> Plan mode: research & plan…")), "idle", "the plan hint cut short with …");
+  assert.equal(antigravityScreenReading(idle.replace(/^>\s*$/m, "> Auto mode: edits & safe commands auto-appro\n  ved (shift+tab to cycle)")), "idle", "the auto hint wrapped inside a word");
+  assert.equal(antigravityScreenReading(screen("working-80x24").replace(/^> Auto mode.*$/m, "> Auto mode: edits & safe ...")), "working", "a cut hint during a turn");
+  assert.equal(antigravityScreenReading(idle.replace(/^>\s*$/m, "> Auto ...")), "draft", "a cut too short to name the mode is a draft");
+  assert.equal(antigravityScreenReading(idle.replace(/^>\s*$/m, "> Auto mode: edits & safe and then ...")), "draft", "a draft that starts like the hint and ends in ...");
+  assert.equal(antigravityScreenReading(idle.replace(/^>\s*$/m, "> please look at the logs...")), "draft", "a draft ending in ...");
   // Only those two questions: a footer, a status row or a panel agy is not known to draw is no
   // condition, and the input line, found between its rules, is still read.
   assert.equal(antigravityScreenReading(idle.replace("? for shortcuts", "? for help")), "empty", "an unknown footer above an empty line");
