@@ -8356,7 +8356,7 @@ is refused `E_SESSION_PROMPT_OPEN`, nothing typed, with `details: {screen}`:
 | `screen` | The pane shows |
 |---|---|
 | `dialog` | a dialog's words: the permission dialog, the trust question, any `↑/↓ Navigate` list. Its Enter would confirm the preselected Yes. The words read so anywhere on the screen, a sent or quoted line in `agy`'s transcript included (`agy` echoes each sent line), until they scroll off; nothing the kernel does scrolls them, so a person or the agent's own work has to |
-| `draft` | text in `agy`'s input line that isn't its mode's hint: a person's draft, which the input would join and submit |
+| `draft` | text in `agy`'s input line that isn't its mode's hint (in full, wrapped, or cut short with `...` in a narrow pane): a person's draft, which the input would join and submit |
 | `unrecognized` | no dialog and no input line: an overlay such as `/tasks`, the sign-in frame, another program. Nothing is typed where it can't be seen, and readiness warns `antigravity-screen-unrecognized` with the version the home's `agy` answers. 0.70.10 also refused here any screen not recorded from `agy` 1.5.26, `agy` 1.5.27's background-tasks panel and status fields included |
 
 **Then, just before the Enter,** the screen is read again, once the paste has

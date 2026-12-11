@@ -164,6 +164,8 @@ agy asking for an option? So, as built in 0.70.11:
   condition: an empty input line is typed onto (`idle` and `working` where the footer is one `agy`
   is known to draw, else `empty`, which inspect answers as `unknown`). A mode hint in `agy`'s form
   (`<Name> mode: … (shift+tab to cycle)`) is read as a hint, so a new mode does not read as a draft.
+  So is a known hint a narrow pane wraps over rows or cuts short with `...` or `…` (`agy` 1.5.29
+  in 67 columns), whitespace aside, once its start reaches past the mode's name.
 - **No input box at all refuses** (`unrecognized`): an overlay such as `/tasks`, the sign-in frame,
   another program. An Enter there could pick something nobody saw; the wake waits and goes in once
   the box is back. Readiness's `antigravity-screen-unrecognized` and inspect's `unknown` keep their

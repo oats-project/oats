@@ -167,7 +167,10 @@ only, whichever `agy` version drew the screen:
   refuses. Anything in that box but its
   mode's hint (`ANTIGRAVITY_INPUT_HINTS`, or a hint in the same form, `<Name>
   mode: … (shift+tab to cycle)`) reads `draft`. A line typed there would be
-  joined to it.
+  joined to it. A narrow pane shows the hint wrapped over rows or cut short
+  with `...` or `…` (`agy` 1.5.29 in 67 columns); whitespace aside, a known
+  hint, or its start reaching past the mode's name and then the cut mark, is
+  still the hint, whichever version drew it.
 
 Anything else is typed: the input line is empty. Its reading is `idle` when the
 screen's last text row begins `? for shortcuts`, `working` when it begins `esc
